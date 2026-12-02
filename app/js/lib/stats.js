@@ -62,10 +62,11 @@ export function statValue(row, profile, extra) {
   }
 }
 
-/** Indices of the best non-null values; empty when fewer than two values or no direction. */
+/** Indices of the best non-null values; empty when fewer than two values, all values tie, or no direction. */
 export function bestIndex(values, better) {
   const present = values.map((v, i) => [v, i]).filter(([v]) => typeof v === 'number' && !Number.isNaN(v));
   if (present.length < 2 || better === 'none') return [];
+  if (present.every(([v]) => v === present[0][0])) return [];
   const target = better === 'low' ? Math.min(...present.map(([v]) => v)) : Math.max(...present.map(([v]) => v));
   return present.filter(([v]) => v === target).map(([, i]) => i);
 }

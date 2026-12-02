@@ -45,4 +45,6 @@ test('bestIndex respects direction and needs two values', () => {
   assert.deepEqual(bestIndex([300, 350, 350], 'high'), [1, 2]);
   assert.deepEqual(bestIndex([null, 5], 'high'), []);
   assert.deepEqual(bestIndex([4, 4], 'none'), []);
+  assert.deepEqual(bestIndex([600, 600, 600], 'high'), [], 'all equal: nothing is best');
+  assert.deepEqual(bestIndex([600, null, 600], 'low'), []);
 });
