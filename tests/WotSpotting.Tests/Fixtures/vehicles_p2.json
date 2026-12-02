@@ -1,0 +1,616 @@
+{
+ "status": "ok",
+ "meta": {
+  "count": 3,
+  "page_total": 2,
+  "total": 8,
+  "limit": 100,
+  "page": 2
+ },
+ "data": {
+  "33": {
+   "tank_id": 33,
+   "tag": "t-127",
+   "name": "T-127",
+   "short_name": "T-127",
+   "nation": "ussr",
+   "tier": 3,
+   "type": "lightTank",
+   "is_premium": true,
+   "is_gift": false,
+   "is_wheeled": false,
+   "next_tanks": {},
+   "prices_xp": null,
+   "price_credit": 0,
+   "price_gold": 850,
+   "modules_tree": {
+    "330": {
+     "module_id": 330,
+     "name": "T-127 turret",
+     "type": "vehicleTurret",
+     "is_default": true,
+     "price_xp": null,
+     "price_credit": null,
+     "next_modules": null,
+     "next_tanks": null
+    },
+    "331": {
+     "module_id": 331,
+     "name": "T-127 gun",
+     "type": "vehicleGun",
+     "is_default": true,
+     "price_xp": null,
+     "price_credit": null,
+     "next_modules": null,
+     "next_tanks": null
+    },
+    "332": {
+     "module_id": 332,
+     "name": "Engine",
+     "type": "vehicleEngine",
+     "is_default": true,
+     "price_xp": null,
+     "price_credit": null,
+     "next_modules": null,
+     "next_tanks": null
+    },
+    "333": {
+     "module_id": 333,
+     "name": "Suspension",
+     "type": "vehicleChassis",
+     "is_default": true,
+     "price_xp": null,
+     "price_credit": null,
+     "next_modules": null,
+     "next_tanks": null
+    },
+    "334": {
+     "module_id": 334,
+     "name": "Radio",
+     "type": "vehicleRadio",
+     "is_default": true,
+     "price_xp": null,
+     "price_credit": null,
+     "next_modules": null,
+     "next_tanks": null
+    }
+   },
+   "images": {
+    "small_icon": "https://api.worldoftanks.eu/icons/33.png",
+    "contour_icon": "https://api.worldoftanks.eu/icons/33.png",
+    "big_icon": "https://api.worldoftanks.eu/icons/33.png"
+   },
+   "default_profile": {
+    "tank_id": 33,
+    "hp": 290,
+    "hull_hp": 250,
+    "weight": 13000,
+    "max_weight": 15000,
+    "speed_forward": 52,
+    "speed_backward": 17,
+    "signal_range": 600,
+    "max_ammo": 60,
+    "is_default": true,
+    "profile_id": "330-331-332-333-334",
+    "armor": {
+     "hull": {
+      "front": 40,
+      "sides": 40,
+      "rear": 40
+     },
+     "turret": {
+      "front": 45,
+      "sides": 45,
+      "rear": 45
+     }
+    },
+    "gun": {
+     "name": "45 mm 20K",
+     "tier": 3,
+     "caliber": 45,
+     "reload_time": 2.1,
+     "fire_rate": 28.57,
+     "aim_time": 1.7,
+     "dispersion": 0.43,
+     "traverse_speed": 40,
+     "move_up_arc": 25,
+     "move_down_arc": 7,
+     "tag": "45_mm_20k",
+     "weight": 1000
+    },
+    "ammo": [
+     {
+      "type": "ARMOR_PIERCING",
+      "damage": [
+       35,
+       47,
+       59
+      ],
+      "penetration": [
+       38,
+       51,
+       64
+      ],
+      "stun": null
+     },
+     {
+      "type": "ARMOR_PIERCING_CR",
+      "damage": [
+       35,
+       47,
+       59
+      ],
+      "penetration": [
+       50,
+       66,
+       83
+      ],
+      "stun": null
+     },
+     {
+      "type": "HIGH_EXPLOSIVE",
+      "damage": [
+       47,
+       63,
+       78
+      ],
+      "penetration": [
+       17,
+       22,
+       28
+      ],
+      "stun": null
+     }
+    ],
+    "engine": {
+     "name": "Engine",
+     "power": 250,
+     "fire_chance": 0.15,
+     "tier": 5,
+     "tag": "eng",
+     "weight": 500
+    },
+    "suspension": {
+     "name": "Suspension",
+     "traverse_speed": 44,
+     "load_limit": 15500,
+     "steering_lock_angle": 0,
+     "tier": 5,
+     "tag": "sus",
+     "weight": 8000
+    },
+    "turret": {
+     "name": "T-127",
+     "hp": 40,
+     "view_range": 300,
+     "traverse_speed": 46,
+     "traverse_left_arc": 180,
+     "traverse_right_arc": 180,
+     "tier": 5,
+     "tag": "tur",
+     "weight": 3000
+    },
+    "radio": {
+     "name": "Radio",
+     "signal_range": 600,
+     "tier": 5,
+     "tag": "rad",
+     "weight": 50
+    },
+    "siege": null,
+    "rapid": null,
+    "modules": {
+     "turret_id": 330,
+     "gun_id": 331,
+     "engine_id": 332,
+     "suspension_id": 333,
+     "radio_id": 334
+    }
+   }
+  },
+  "61953": {
+   "tank_id": 61953,
+   "tag": "škoda_t_50",
+   "name": "Škoda T 50",
+   "short_name": "Škoda T 50",
+   "nation": "czech",
+   "tier": 9,
+   "type": "mediumTank",
+   "is_premium": false,
+   "is_gift": false,
+   "is_wheeled": false,
+   "next_tanks": {
+    "62209": 182000
+   },
+   "prices_xp": null,
+   "price_credit": 3570000,
+   "price_gold": 0,
+   "modules_tree": {
+    "619530": {
+     "module_id": 619530,
+     "name": "Škoda T 50 turret",
+     "type": "vehicleTurret",
+     "is_default": true,
+     "price_xp": null,
+     "price_credit": null,
+     "next_modules": null,
+     "next_tanks": null
+    },
+    "619531": {
+     "module_id": 619531,
+     "name": "Škoda T 50 gun",
+     "type": "vehicleGun",
+     "is_default": true,
+     "price_xp": null,
+     "price_credit": null,
+     "next_modules": null,
+     "next_tanks": null
+    },
+    "619532": {
+     "module_id": 619532,
+     "name": "Engine",
+     "type": "vehicleEngine",
+     "is_default": true,
+     "price_xp": null,
+     "price_credit": null,
+     "next_modules": null,
+     "next_tanks": null
+    },
+    "619533": {
+     "module_id": 619533,
+     "name": "Suspension",
+     "type": "vehicleChassis",
+     "is_default": true,
+     "price_xp": null,
+     "price_credit": null,
+     "next_modules": null,
+     "next_tanks": null
+    },
+    "619534": {
+     "module_id": 619534,
+     "name": "Radio",
+     "type": "vehicleRadio",
+     "is_default": true,
+     "price_xp": null,
+     "price_credit": null,
+     "next_modules": null,
+     "next_tanks": null
+    }
+   },
+   "images": {
+    "small_icon": "https://api.worldoftanks.eu/icons/61953.png",
+    "contour_icon": "https://api.worldoftanks.eu/icons/61953.png",
+    "big_icon": "https://api.worldoftanks.eu/icons/61953.png"
+   },
+   "default_profile": {
+    "tank_id": 61953,
+    "hp": 1650,
+    "hull_hp": 1610,
+    "weight": 34000,
+    "max_weight": 36000,
+    "speed_forward": 60,
+    "speed_backward": 20,
+    "signal_range": 600,
+    "max_ammo": 60,
+    "is_default": true,
+    "profile_id": "619530-619531-619532-619533-619534",
+    "armor": {
+     "hull": {
+      "front": 50,
+      "sides": 35,
+      "rear": 30
+     },
+     "turret": {
+      "front": 120,
+      "sides": 60,
+      "rear": 50
+     }
+    },
+    "gun": {
+     "name": "90 mm Vz. 44-53",
+     "tier": 9,
+     "caliber": 90,
+     "reload_time": 5.5,
+     "fire_rate": 10.91,
+     "aim_time": 2.1,
+     "dispersion": 0.35,
+     "traverse_speed": 40,
+     "move_up_arc": 25,
+     "move_down_arc": 7,
+     "tag": "90_mm_vz._44-53",
+     "weight": 1000
+    },
+    "ammo": [
+     {
+      "type": "ARMOR_PIERCING",
+      "damage": [
+       180,
+       240,
+       300
+      ],
+      "penetration": [
+       159,
+       212,
+       265
+      ],
+      "stun": null
+     },
+     {
+      "type": "ARMOR_PIERCING_CR",
+      "damage": [
+       180,
+       240,
+       300
+      ],
+      "penetration": [
+       207,
+       276,
+       344
+      ],
+      "stun": null
+     },
+     {
+      "type": "HIGH_EXPLOSIVE",
+      "damage": [
+       239,
+       319,
+       399
+      ],
+      "penetration": [
+       34,
+       45,
+       56
+      ],
+      "stun": null
+     }
+    ],
+    "engine": {
+     "name": "Engine",
+     "power": 860,
+     "fire_chance": 0.15,
+     "tier": 5,
+     "tag": "eng",
+     "weight": 500
+    },
+    "suspension": {
+     "name": "Suspension",
+     "traverse_speed": 44,
+     "load_limit": 36500,
+     "steering_lock_angle": 0,
+     "tier": 5,
+     "tag": "sus",
+     "weight": 8000
+    },
+    "turret": {
+     "name": "Škoda T 50",
+     "hp": 40,
+     "view_range": 400,
+     "traverse_speed": 46,
+     "traverse_left_arc": 180,
+     "traverse_right_arc": 180,
+     "tier": 5,
+     "tag": "tur",
+     "weight": 3000
+    },
+    "radio": {
+     "name": "Radio",
+     "signal_range": 600,
+     "tier": 5,
+     "tag": "rad",
+     "weight": 50
+    },
+    "siege": null,
+    "rapid": null,
+    "modules": {
+     "turret_id": 619530,
+     "gun_id": 619531,
+     "engine_id": 619532,
+     "suspension_id": 619533,
+     "radio_id": 619534
+    }
+   }
+  },
+  "62209": {
+   "tank_id": 62209,
+   "tag": "tvp_t_50/51",
+   "name": "TVP T 50/51",
+   "short_name": "TVP T 50/51",
+   "nation": "czech",
+   "tier": 10,
+   "type": "mediumTank",
+   "is_premium": false,
+   "is_gift": false,
+   "is_wheeled": false,
+   "next_tanks": {},
+   "prices_xp": {
+    "61953": 182000
+   },
+   "price_credit": 6100000,
+   "price_gold": 0,
+   "modules_tree": {
+    "622090": {
+     "module_id": 622090,
+     "name": "TVP T 50/51 turret",
+     "type": "vehicleTurret",
+     "is_default": true,
+     "price_xp": null,
+     "price_credit": null,
+     "next_modules": null,
+     "next_tanks": null
+    },
+    "622091": {
+     "module_id": 622091,
+     "name": "TVP T 50/51 gun",
+     "type": "vehicleGun",
+     "is_default": true,
+     "price_xp": null,
+     "price_credit": null,
+     "next_modules": null,
+     "next_tanks": null
+    },
+    "622092": {
+     "module_id": 622092,
+     "name": "Engine",
+     "type": "vehicleEngine",
+     "is_default": true,
+     "price_xp": null,
+     "price_credit": null,
+     "next_modules": null,
+     "next_tanks": null
+    },
+    "622093": {
+     "module_id": 622093,
+     "name": "Suspension",
+     "type": "vehicleChassis",
+     "is_default": true,
+     "price_xp": null,
+     "price_credit": null,
+     "next_modules": null,
+     "next_tanks": null
+    },
+    "622094": {
+     "module_id": 622094,
+     "name": "Radio",
+     "type": "vehicleRadio",
+     "is_default": true,
+     "price_xp": null,
+     "price_credit": null,
+     "next_modules": null,
+     "next_tanks": null
+    }
+   },
+   "images": {
+    "small_icon": "https://api.worldoftanks.eu/icons/62209.png",
+    "contour_icon": "https://api.worldoftanks.eu/icons/62209.png",
+    "big_icon": "https://api.worldoftanks.eu/icons/62209.png"
+   },
+   "default_profile": {
+    "tank_id": 62209,
+    "hp": 1900,
+    "hull_hp": 1860,
+    "weight": 36000,
+    "max_weight": 38000,
+    "speed_forward": 60,
+    "speed_backward": 20,
+    "signal_range": 600,
+    "max_ammo": 60,
+    "is_default": true,
+    "profile_id": "622090-622091-622092-622093-622094",
+    "armor": {
+     "hull": {
+      "front": 60,
+      "sides": 40,
+      "rear": 35
+     },
+     "turret": {
+      "front": 120,
+      "sides": 70,
+      "rear": 50
+     }
+    },
+    "gun": {
+     "name": "100 mm AP vz. 44",
+     "tier": 10,
+     "caliber": 100,
+     "reload_time": 2.2,
+     "fire_rate": 27.27,
+     "aim_time": 2.3,
+     "dispersion": 0.37,
+     "traverse_speed": 40,
+     "move_up_arc": 25,
+     "move_down_arc": 7,
+     "tag": "100_mm_ap_vz._44",
+     "weight": 1000
+    },
+    "ammo": [
+     {
+      "type": "ARMOR_PIERCING",
+      "damage": [
+       240,
+       320,
+       400
+      ],
+      "penetration": [
+       164,
+       218,
+       272
+      ],
+      "stun": null
+     },
+     {
+      "type": "ARMOR_PIERCING_CR",
+      "damage": [
+       240,
+       320,
+       400
+      ],
+      "penetration": [
+       213,
+       283,
+       354
+      ],
+      "stun": null
+     },
+     {
+      "type": "HIGH_EXPLOSIVE",
+      "damage": [
+       319,
+       426,
+       532
+      ],
+      "penetration": [
+       38,
+       50,
+       62
+      ],
+      "stun": null
+     }
+    ],
+    "engine": {
+     "name": "Engine",
+     "power": 1000,
+     "fire_chance": 0.15,
+     "tier": 5,
+     "tag": "eng",
+     "weight": 500
+    },
+    "suspension": {
+     "name": "Suspension",
+     "traverse_speed": 44,
+     "load_limit": 38500,
+     "steering_lock_angle": 0,
+     "tier": 5,
+     "tag": "sus",
+     "weight": 8000
+    },
+    "turret": {
+     "name": "TVP T 50/51",
+     "hp": 40,
+     "view_range": 400,
+     "traverse_speed": 46,
+     "traverse_left_arc": 180,
+     "traverse_right_arc": 180,
+     "tier": 5,
+     "tag": "tur",
+     "weight": 3000
+    },
+    "radio": {
+     "name": "Radio",
+     "signal_range": 600,
+     "tier": 5,
+     "tag": "rad",
+     "weight": 50
+    },
+    "siege": null,
+    "rapid": null,
+    "modules": {
+     "turret_id": 622090,
+     "gun_id": 622091,
+     "engine_id": 622092,
+     "suspension_id": 622093,
+     "radio_id": 622094
+    }
+   }
+  }
+ }
+}

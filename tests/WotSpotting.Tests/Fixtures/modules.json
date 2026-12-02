@@ -1,0 +1,224 @@
+{
+ "status": "ok",
+ "meta": {
+  "count": 53,
+  "page_total": 1,
+  "total": 53,
+  "limit": 100,
+  "page": 1
+ },
+ "data": {
+  "33290": {
+   "module_id": 33290,
+   "tier": 1
+  },
+  "33291": {
+   "module_id": 33291,
+   "tier": 1
+  },
+  "33292": {
+   "module_id": 33292,
+   "tier": 1
+  },
+  "33293": {
+   "module_id": 33293,
+   "tier": 1
+  },
+  "33294": {
+   "module_id": 33294,
+   "tier": 1
+  },
+  "110": {
+   "module_id": 110,
+   "tier": 4
+  },
+  "113": {
+   "module_id": 113,
+   "tier": 5
+  },
+  "111": {
+   "module_id": 111,
+   "tier": 4
+  },
+  "112": {
+   "module_id": 112,
+   "tier": 5
+  },
+  "114": {
+   "module_id": 114,
+   "tier": 6
+  },
+  "115": {
+   "module_id": 115,
+   "tier": 5
+  },
+  "116": {
+   "module_id": 116,
+   "tier": 6
+  },
+  "117": {
+   "module_id": 117,
+   "tier": 5
+  },
+  "118": {
+   "module_id": 118,
+   "tier": 6
+  },
+  "119": {
+   "module_id": 119,
+   "tier": 5
+  },
+  "120": {
+   "module_id": 120,
+   "tier": 6
+  },
+  "130": {
+   "module_id": 130,
+   "tier": 6
+  },
+  "133": {
+   "module_id": 133,
+   "tier": 7
+  },
+  "131": {
+   "module_id": 131,
+   "tier": 6
+  },
+  "132": {
+   "module_id": 132,
+   "tier": 6
+  },
+  "134": {
+   "module_id": 134,
+   "tier": 7
+  },
+  "135": {
+   "module_id": 135,
+   "tier": 7
+  },
+  "136": {
+   "module_id": 136,
+   "tier": 6
+  },
+  "137": {
+   "module_id": 137,
+   "tier": 7
+  },
+  "138": {
+   "module_id": 138,
+   "tier": 6
+  },
+  "139": {
+   "module_id": 139,
+   "tier": 7
+  },
+  "140": {
+   "module_id": 140,
+   "tier": 6
+  },
+  "141": {
+   "module_id": 141,
+   "tier": 7
+  },
+  "28170": {
+   "module_id": 28170,
+   "tier": 1
+  },
+  "28171": {
+   "module_id": 28171,
+   "tier": 1
+  },
+  "28172": {
+   "module_id": 28172,
+   "tier": 1
+  },
+  "28173": {
+   "module_id": 28173,
+   "tier": 1
+  },
+  "28174": {
+   "module_id": 28174,
+   "tier": 1
+  },
+  "30890": {
+   "module_id": 30890,
+   "tier": 1
+  },
+  "30891": {
+   "module_id": 30891,
+   "tier": 1
+  },
+  "30892": {
+   "module_id": 30892,
+   "tier": 1
+  },
+  "30893": {
+   "module_id": 30893,
+   "tier": 1
+  },
+  "30894": {
+   "module_id": 30894,
+   "tier": 1
+  },
+  "330": {
+   "module_id": 330,
+   "tier": 1
+  },
+  "331": {
+   "module_id": 331,
+   "tier": 1
+  },
+  "332": {
+   "module_id": 332,
+   "tier": 1
+  },
+  "333": {
+   "module_id": 333,
+   "tier": 1
+  },
+  "334": {
+   "module_id": 334,
+   "tier": 1
+  },
+  "619530": {
+   "module_id": 619530,
+   "tier": 1
+  },
+  "619531": {
+   "module_id": 619531,
+   "tier": 1
+  },
+  "619532": {
+   "module_id": 619532,
+   "tier": 1
+  },
+  "619533": {
+   "module_id": 619533,
+   "tier": 1
+  },
+  "619534": {
+   "module_id": 619534,
+   "tier": 1
+  },
+  "622090": {
+   "module_id": 622090,
+   "tier": 1
+  },
+  "622091": {
+   "module_id": 622091,
+   "tier": 1
+  },
+  "622092": {
+   "module_id": 622092,
+   "tier": 1
+  },
+  "622093": {
+   "module_id": 622093,
+   "tier": 1
+  },
+  "622094": {
+   "module_id": 622094,
+   "tier": 1
+  }
+ }
+}

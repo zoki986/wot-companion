@@ -1,16 +1,22 @@
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace WotSpotting.Core;
 
 /// <summary>
-/// Minimal client for the Wargaming.net Public API (World of Tanks encyclopedia).
-/// Throttled to stay under the Standalone limit of 10 requests/second.
+/// Client for the Wargaming.net Public API (World of Tanks).
+/// Throttles requests, retries on REQUEST_LIMIT_EXCEEDED, and can cache successful
+/// responses on disk so an interrupted run resumes without repeating requests.
 /// </summary>
 public sealed class WgApiClient : IDisposable
 {
     private readonly HttpClient _http;
     private readonly string _applicationId;
+    private readonly string? _cacheDir;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly TimeSpan _minInterval;
     private DateTime _lastRequestUtc = DateTime.MinValue;
@@ -18,16 +24,24 @@ public sealed class WgApiClient : IDisposable
     /// <summary>Optional progress/diagnostic logger.</summary>
     public Action<string>? Log { get; set; }
 
+    /// <summary>Requests that went to the network (cache hits are not counted).</summary>
+    public int NetworkRequests { get; private set; }
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNameCaseInsensitive = true,
         NumberHandling = JsonNumberHandling.AllowReadingFromString
     };
 
-    public WgApiClient(string baseUrl, string applicationId, int maxRequestsPerSecond = 8)
+    public WgApiClient(string baseUrl, string applicationId, int maxRequestsPerSecond = 8,
+        HttpMessageHandler? handler = null, string? cacheDir = null)
     {
-        _http = new HttpClient { BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/"), Timeout = TimeSpan.FromSeconds(30) };
+        _http = handler is null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
+        _http.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
+        _http.Timeout = TimeSpan.FromSeconds(60);
         _applicationId = applicationId;
+        _cacheDir = cacheDir;
+        if (cacheDir is not null) Directory.CreateDirectory(cacheDir);
         _minInterval = TimeSpan.FromMilliseconds(1000.0 / Math.Max(1, maxRequestsPerSecond));
     }
 
@@ -39,78 +53,143 @@ public sealed class WgApiClient : IDisposable
         _ => throw new ArgumentException($"Unknown region '{region}'. Use eu, na or asia.")
     };
 
-    /// <summary>All vehicles from the Tankopedia, with the default (stock) profile's view range.</summary>
-    public async Task<List<VehicleInfo>> GetAllVehiclesAsync(string language, CancellationToken ct = default)
+    /// <summary>All vehicles with tech-tree fields, modules tree, images and the raw stock profile.</summary>
+    public async Task<List<VehicleInfo>> GetAllVehiclesAsync(string language, CancellationToken ct)
     {
-        const string fields =
-            "tank_id,name,short_name,nation,tier,type,is_premium,turrets," +
-            "default_profile.turret.name,default_profile.turret.view_range,default_profile.signal_range";
-
         var result = new List<VehicleInfo>();
-        int page = 1, pageTotal = 1;
-
+        int page = 1, pageTotal;
         do
         {
-            var url = $"wot/encyclopedia/vehicles/?application_id={Uri.EscapeDataString(_applicationId)}" +
-                      $"&language={language}&limit=100&page_no={page}&fields={fields}";
-
-            var response = await GetAsync<Dictionary<string, VehicleInfo?>>(url, ct);
+            var response = await GetAsync<Dictionary<string, VehicleInfo?>>(
+                $"wot/encyclopedia/vehicles/?language={language}&limit=100&page_no={page}&fields=-description,-crew,-provisions", ct);
             pageTotal = response.Meta?.PageTotal ?? 1;
             if (response.Data is not null)
-                result.AddRange(response.Data.Values.Where(v => v is not null)!);
-
+                result.AddRange(response.Data.Values.OfType<VehicleInfo>());
             Log?.Invoke($"vehicles page {page}/{pageTotal}");
             page++;
         } while (page <= pageTotal);
-
         return result;
     }
 
-    /// <summary>
-    /// Turret characteristics for a vehicle with a specific turret mounted.
-    /// Returns null when the API rejects the module combination.
-    /// </summary>
-    public async Task<TurretInfo?> GetTurretAsync(long tankId, long turretId, CancellationToken ct = default)
+    /// <summary>Module id → tier for every module in the encyclopedia.</summary>
+    public async Task<Dictionary<long, int>> GetModuleTiersAsync(CancellationToken ct)
     {
-        var url = $"wot/encyclopedia/vehicleprofile/?application_id={Uri.EscapeDataString(_applicationId)}" +
-                  $"&tank_id={tankId}&turret_id={turretId}&fields=turret.name,turret.view_range";
+        var tiers = new Dictionary<long, int>();
+        int page = 1, pageTotal;
+        do
+        {
+            var response = await GetAsync<Dictionary<string, ModuleTierDto?>>(
+                $"wot/encyclopedia/modules/?limit=100&page_no={page}&fields=module_id,tier", ct);
+            pageTotal = response.Meta?.PageTotal ?? 1;
+            foreach (var m in response.Data?.Values.OfType<ModuleTierDto>() ?? [])
+                tiers[m.ModuleId] = m.Tier;
+            page++;
+        } while (page <= pageTotal);
+        return tiers;
+    }
+
+    /// <summary>The raw profile for a tank with the given modules, or null when the API rejects the combination.</summary>
+    public async Task<JsonObject?> GetVehicleProfileAsync(long tankId, ModuleSet modules, CancellationToken ct)
+    {
+        var url = new StringBuilder($"wot/encyclopedia/vehicleprofile/?tank_id={tankId}");
+        void Add(string name, long? id) { if (id is long v) url.Append('&').Append(name).Append('=').Append(v); }
+        Add("turret_id", modules.TurretId);
+        Add("gun_id", modules.GunId);
+        Add("engine_id", modules.EngineId);
+        Add("suspension_id", modules.SuspensionId);
+        Add("radio_id", modules.RadioId);
         try
         {
-            var response = await GetAsync<Dictionary<string, VehicleProfile?>>(url, ct);
-            return response.Data?.Values.FirstOrDefault()?.Turret;
+            var response = await GetAsync<Dictionary<string, JsonObject?>>(url.ToString(), ct);
+            return response.Data?.Values.FirstOrDefault();
         }
         catch (WgApiException ex)
         {
-            Log?.Invoke($"skipped tank {tankId} turret {turretId}: {ex.Message}");
+            Log?.Invoke($"profile rejected for tank {tankId} ({modules}): {ex.Message}");
             return null;
         }
     }
 
+    public async Task<long?> FindAccountIdAsync(string nickname, CancellationToken ct)
+    {
+        var response = await GetAsync<List<AccountListDto>>(
+            $"wot/account/list/?search={Uri.EscapeDataString(nickname)}&type=exact", ct);
+        return response.Data?.FirstOrDefault(a => string.Equals(a.Nickname, nickname, StringComparison.OrdinalIgnoreCase))?.AccountId;
+    }
+
+    /// <summary>Tanks the account has played. Empty when the profile is hidden.</summary>
+    public async Task<List<AccountTank>> GetAccountTanksAsync(long accountId, CancellationToken ct)
+    {
+        var response = await GetAsync<Dictionary<string, List<AccountTankDto>?>>(
+            $"wot/account/tanks/?account_id={accountId}", ct);
+        var list = response.Data?.Values.FirstOrDefault() ?? [];
+        return list.Select(t => new AccountTank(t.TankId, t.Statistics?.Battles ?? 0, t.Statistics?.Wins ?? 0, t.MarkOfMastery)).ToList();
+    }
+
+    /// <summary>Downloads a file (e.g. a tank icon). Null when it doesn't exist.</summary>
+    public async Task<byte[]?> GetBytesAsync(string url, CancellationToken ct)
+    {
+        var cacheFile = CacheFile(url, ".bin");
+        if (cacheFile is not null && File.Exists(cacheFile))
+            return await File.ReadAllBytesAsync(cacheFile, ct);
+
+        await ThrottleAsync(ct);
+        NetworkRequests++;
+        using var response = await _http.GetAsync(url, ct);
+        if (response.StatusCode == HttpStatusCode.NotFound) return null;
+        response.EnsureSuccessStatusCode();
+        var bytes = await response.Content.ReadAsByteArrayAsync(ct);
+        if (cacheFile is not null) await File.WriteAllBytesAsync(cacheFile, bytes, ct);
+        return bytes;
+    }
+
+    // Kept for the CSV command until it moves onto the bundle builder.
+    public async Task<TurretInfo?> GetTurretAsync(long tankId, long turretId, CancellationToken ct = default)
+    {
+        var profile = await GetVehicleProfileAsync(tankId, new ModuleSet(turretId, null, null, null, null), ct);
+        return profile?["turret"]?.Deserialize<TurretInfo>(JsonOptions);
+    }
+
     private async Task<ApiResponse<T>> GetAsync<T>(string relativeUrl, CancellationToken ct)
     {
+        var cacheFile = CacheFile(relativeUrl, ".json");
+        if (cacheFile is not null && File.Exists(cacheFile))
+            return JsonSerializer.Deserialize<ApiResponse<T>>(await File.ReadAllTextAsync(cacheFile, ct), JsonOptions)!;
+
+        var url = relativeUrl + (relativeUrl.Contains('?') ? "&" : "?") + "application_id=" + Uri.EscapeDataString(_applicationId);
         const int maxAttempts = 4;
         for (int attempt = 1; ; attempt++)
         {
             await ThrottleAsync(ct);
-            using var httpResponse = await _http.GetAsync(relativeUrl, ct);
+            NetworkRequests++;
+            using var httpResponse = await _http.GetAsync(url, ct);
             httpResponse.EnsureSuccessStatusCode();
-            await using var stream = await httpResponse.Content.ReadAsStreamAsync(ct);
-            var response = await JsonSerializer.DeserializeAsync<ApiResponse<T>>(stream, JsonOptions, ct)
+            var body = await httpResponse.Content.ReadAsStringAsync(ct);
+            var response = JsonSerializer.Deserialize<ApiResponse<T>>(body, JsonOptions)
                            ?? throw new WgApiException("Empty response");
 
             if (response.Status == "ok")
+            {
+                if (cacheFile is not null) await File.WriteAllTextAsync(cacheFile, body, ct);
                 return response;
+            }
 
             var error = response.Error;
-            // REQUEST_LIMIT_EXCEEDED: back off and retry
             if (error?.Code == 407 && error.Message == "REQUEST_LIMIT_EXCEEDED" && attempt < maxAttempts)
             {
                 await Task.Delay(TimeSpan.FromSeconds(attempt), ct);
                 continue;
             }
-
             throw new WgApiException($"{error?.Code} {error?.Message} (field: {error?.Field}, value: {error?.Value})");
         }
+    }
+
+    /// <summary>Cache key ignores application_id, so a new app id still reuses the cache.</summary>
+    private string? CacheFile(string url, string extension)
+    {
+        if (_cacheDir is null) return null;
+        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(url)))[..32];
+        return Path.Combine(_cacheDir, hash + extension);
     }
 
     private async Task ThrottleAsync(CancellationToken ct)
@@ -119,8 +198,7 @@ public sealed class WgApiClient : IDisposable
         try
         {
             var wait = _lastRequestUtc + _minInterval - DateTime.UtcNow;
-            if (wait > TimeSpan.Zero)
-                await Task.Delay(wait, ct);
+            if (wait > TimeSpan.Zero) await Task.Delay(wait, ct);
             _lastRequestUtc = DateTime.UtcNow;
         }
         finally
@@ -134,55 +212,4 @@ public sealed class WgApiClient : IDisposable
         _http.Dispose();
         _gate.Dispose();
     }
-}
-
-public sealed class WgApiException(string message) : Exception(message);
-
-public sealed class ApiResponse<T>
-{
-    public string? Status { get; set; }
-    public ApiMeta? Meta { get; set; }
-    public T? Data { get; set; }
-    public ApiError? Error { get; set; }
-}
-
-public sealed class ApiMeta
-{
-    public int Count { get; set; }
-    [JsonPropertyName("page_total")] public int? PageTotal { get; set; }
-    public int? Total { get; set; }
-    public int? Page { get; set; }
-}
-
-public sealed class ApiError
-{
-    public int Code { get; set; }
-    public string? Message { get; set; }
-    public string? Field { get; set; }
-    public string? Value { get; set; }
-}
-
-public sealed class VehicleInfo
-{
-    [JsonPropertyName("tank_id")] public long TankId { get; set; }
-    public string? Name { get; set; }
-    [JsonPropertyName("short_name")] public string? ShortName { get; set; }
-    public string? Nation { get; set; }
-    public int Tier { get; set; }
-    public string? Type { get; set; }
-    [JsonPropertyName("is_premium")] public bool IsPremium { get; set; }
-    public List<long>? Turrets { get; set; }
-    [JsonPropertyName("default_profile")] public VehicleProfile? DefaultProfile { get; set; }
-}
-
-public sealed class VehicleProfile
-{
-    public TurretInfo? Turret { get; set; }
-    [JsonPropertyName("signal_range")] public int? SignalRange { get; set; }
-}
-
-public sealed class TurretInfo
-{
-    public string? Name { get; set; }
-    [JsonPropertyName("view_range")] public int? ViewRange { get; set; }
 }

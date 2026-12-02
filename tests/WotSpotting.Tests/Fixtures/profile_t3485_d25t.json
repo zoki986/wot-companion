@@ -1,0 +1,135 @@
+{
+ "status": "ok",
+ "meta": {
+  "count": 1
+ },
+ "data": {
+  "2049": {
+   "tank_id": 2049,
+   "hp": 860,
+   "hull_hp": 820,
+   "weight": 33500,
+   "max_weight": 35500,
+   "speed_forward": 54,
+   "speed_backward": 18,
+   "signal_range": 600,
+   "max_ammo": 60,
+   "is_default": false,
+   "profile_id": "133-135-137-139-141",
+   "armor": {
+    "hull": {
+     "front": 45,
+     "sides": 45,
+     "rear": 45
+    },
+    "turret": {
+     "front": 90,
+     "sides": 75,
+     "rear": 52
+    }
+   },
+   "gun": {
+    "name": "122 mm D-2-5T",
+    "tier": 7,
+    "caliber": 122,
+    "reload_time": 11.3,
+    "fire_rate": 5.31,
+    "aim_time": 3.4,
+    "dispersion": 0.46,
+    "traverse_speed": 40,
+    "move_up_arc": 25,
+    "move_down_arc": 7,
+    "tag": "122_mm_d-2-5t",
+    "weight": 1000
+   },
+   "ammo": [
+    {
+     "type": "ARMOR_PIERCING",
+     "damage": [
+      278,
+      370,
+      462
+     ],
+     "penetration": [
+      131,
+      175,
+      219
+     ],
+     "stun": null
+    },
+    {
+     "type": "ARMOR_PIERCING_CR",
+     "damage": [
+      278,
+      370,
+      462
+     ],
+     "penetration": [
+      171,
+      228,
+      284
+     ],
+     "stun": null
+    },
+    {
+     "type": "HIGH_EXPLOSIVE",
+     "damage": [
+      369,
+      492,
+      615
+     ],
+     "penetration": [
+      46,
+      61,
+      76
+     ],
+     "stun": null
+    }
+   ],
+   "engine": {
+    "name": "Engine",
+    "power": 600,
+    "fire_chance": 0.15,
+    "tier": 5,
+    "tag": "eng",
+    "weight": 500
+   },
+   "suspension": {
+    "name": "Suspension",
+    "traverse_speed": 44,
+    "load_limit": 36000,
+    "steering_lock_angle": 0,
+    "tier": 5,
+    "tag": "sus",
+    "weight": 8000
+   },
+   "turret": {
+    "name": "T-34-85M",
+    "hp": 40,
+    "view_range": 370,
+    "traverse_speed": 46,
+    "traverse_left_arc": 180,
+    "traverse_right_arc": 180,
+    "tier": 5,
+    "tag": "tur",
+    "weight": 3000
+   },
+   "radio": {
+    "name": "Radio",
+    "signal_range": 600,
+    "tier": 5,
+    "tag": "rad",
+    "weight": 50
+   },
+   "siege": null,
+   "rapid": null,
+   "modules": {
+    "turret_id": 133,
+    "gun_id": 135,
+    "engine_id": 137,
+    "suspension_id": 139,
+    "radio_id": 141
+   }
+  }
+ }
+}

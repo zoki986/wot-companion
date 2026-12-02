@@ -1,0 +1,12 @@
+{
+ "status": "ok",
+ "meta": {
+  "count": 1
+ },
+ "data": [
+  {
+   "nickname": "sample_player",
+   "account_id": 500123456
+  }
+ ]
+}

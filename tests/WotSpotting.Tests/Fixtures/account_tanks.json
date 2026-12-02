@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "meta": {
+  "count": 1
+ },
+ "data": {
+  "500123456": [
+   {
+    "tank_id": 3329,
+    "statistics": {
+     "battles": 120,
+     "wins": 63
+    },
+    "mark_of_mastery": 3
+   },
+   {
+    "tank_id": 1,
+    "statistics": {
+     "battles": 85,
+     "wins": 46
+    },
+    "mark_of_mastery": 2
+   },
+   {
+    "tank_id": 61953,
+    "statistics": {
+     "battles": 40,
+     "wins": 22
+    },
+    "mark_of_mastery": 0
+   }
+  ]
+ }
+}

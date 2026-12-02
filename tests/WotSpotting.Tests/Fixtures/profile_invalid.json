@@ -1,0 +1,9 @@
+{
+ "status": "error",
+ "error": {
+  "code": 402,
+  "message": "INVALID_GUN_ID",
+  "field": "gun_id",
+  "value": "0"
+ }
+}
