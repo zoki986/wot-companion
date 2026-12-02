@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text;
+using System.Text.Json.Nodes;
 using WotSpotting.Core;
+using WotSpotting.Core.Bundling;
 
 // Usage:
 //   wot-export --app-id <ID> [--region eu|na|asia] [--out vehicles.csv] [--top-turret]
@@ -30,7 +32,8 @@ try
     using var client = new WgApiClient(baseUrl, options.AppId) { Log = m => Console.Error.WriteLine("  " + m) };
 
     Console.Error.WriteLine($"Fetching vehicles from {baseUrl} ...");
-    var rows = await new VehicleCatalog(client).LoadAsync(options.TopTurret, options.Tier, options.Language);
+    var bundle = await new BundleBuilder(client, new BundleOptions(Nickname: null, options.Language, Icons: false)).BuildAsync(default);
+    var rows = VehicleCsv.Rows(bundle, options.TopTurret, options.Tier);
 
     VehicleCsv.Write(options.OutPath, options.Delimiter, rows);
     Console.Error.WriteLine($"Wrote {rows.Count} vehicles to {Path.GetFullPath(options.OutPath)}");
@@ -82,8 +85,7 @@ static void PrintUsage() => Console.Error.WriteLine("""
 
       --region eu|na|asia   API region (default: eu)
       --out <file>          Output CSV path (default: vehicles.csv)
-      --top-turret          Use the best view range across all turrets, not just the stock one
-                            (one extra request per turret, roughly 2-4 minutes for all tanks)
+      --top-turret          Use the top configuration instead of the stock one
       --tier <n>            Only export vehicles of this tier
       --delimiter <c>       CSV delimiter (default ","; use ";" for Excel with a comma decimal locale)
       --language <code>     Vehicle name language (default: en)
@@ -95,8 +97,28 @@ static void PrintUsage() => Console.Error.WriteLine("""
 record Options(string AppId, string Region, string OutPath, string Delimiter, string Language,
     string? BaseUrl, int? Tier, bool TopTurret);
 
+record VehicleRecord(long TankId, string Name, string ShortName, string Nation, int Tier, string Type,
+    bool IsPremium, string Turret, int? ViewRange, int? SignalRange);
+
 static class VehicleCsv
 {
+    /// <summary>One row per tank; turret values from the top configuration when <paramref name="top"/> is set, else stock.</summary>
+    public static List<VehicleRecord> Rows(Bundle bundle, bool top, int? tier)
+    {
+        var profiles = bundle.Nations.SelectMany(n => n.Tanks).ToDictionary(t => t.Key, t => top ? t.Value.Profiles.Top : t.Value.Profiles.Stock);
+        int? Int(JsonNode? n) => n is JsonValue ? (int)TopConfigSelector.Num(n) : null;
+        return bundle.Index.Tanks
+            .Where(t => tier is null || t.Tier == tier)
+            .OrderBy(t => t.Tier).ThenBy(t => t.Nation).ThenBy(t => t.Name)
+            .Select(t =>
+            {
+                var p = profiles.GetValueOrDefault(t.Id.ToString());
+                return new VehicleRecord(t.Id, t.Name, t.ShortName, t.Nation, t.Tier, t.Type, t.IsPremium,
+                    p?["turret"]?["name"]?.GetValue<string>() ?? "", Int(p?["turret"]?["view_range"]), Int(p?["signal_range"]));
+            })
+            .ToList();
+    }
+
     public static void Write(string path, string delimiter, IEnumerable<VehicleRecord> rows)
     {
         var sb = new StringBuilder();

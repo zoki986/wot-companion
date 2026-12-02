@@ -24,6 +24,9 @@ public sealed class WgApiClient : IDisposable
     /// <summary>Optional progress/diagnostic logger.</summary>
     public Action<string>? Log { get; set; }
 
+    /// <summary>meta.total from the last vehicles listing (the API's own tank count).</summary>
+    public int? LastVehicleTotal { get; private set; }
+
     /// <summary>Requests that went to the network (cache hits are not counted).</summary>
     public int NetworkRequests { get; private set; }
 
@@ -63,6 +66,7 @@ public sealed class WgApiClient : IDisposable
             var response = await GetAsync<Dictionary<string, VehicleInfo?>>(
                 $"wot/encyclopedia/vehicles/?language={language}&limit=100&page_no={page}&fields=-description,-crew,-provisions", ct);
             pageTotal = response.Meta?.PageTotal ?? 1;
+            LastVehicleTotal = response.Meta?.Total ?? LastVehicleTotal;
             if (response.Data is not null)
                 result.AddRange(response.Data.Values.OfType<VehicleInfo>());
             Log?.Invoke($"vehicles page {page}/{pageTotal}");
