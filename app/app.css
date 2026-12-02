@@ -86,6 +86,34 @@ td.best{background:var(--best);font-weight:700}
 .line ul{list-style:none;margin:6px 0 0;padding:0}.line li{padding:6px 0;border-bottom:1px solid var(--line)}
 tr.subhead th{text-align:left;padding-top:14px;color:var(--ink);font-size:14px}
 
+/* tech tree: the research line as a field chart */
+.tree-head{padding-bottom:12px}
+.tree-title{display:flex;flex-wrap:wrap;align-items:end;gap:10px 20px}
+.target-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px}
+.target-result{margin:12px 0 0;padding:12px 14px;border-left:4px solid var(--flare);background:var(--panel);border-radius:0 8px 8px 0}
+.target-result p{margin:0 0 4px}.target-result b{font:700 22px "Saira Condensed",sans-serif;color:var(--flare)}
+.legend .key{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;border:2px solid var(--safe);background:color-mix(in srgb,var(--safe) 25%,transparent)}
+.treebox{overflow-x:auto;padding:0 max(4vw,16px) 24px;max-width:100vw}
+.treecanvas{position:relative;margin:0 auto}
+.treecanvas svg{position:absolute;inset:0;pointer-events:none}
+.tierhead{position:absolute;top:0;text-align:center;font:700 15px "Saira Condensed",sans-serif;color:var(--mute);border-bottom:2px solid var(--line);padding-bottom:4px}
+.edge{fill:none;stroke:var(--line);stroke-width:2}.edge.hot{stroke:var(--flare);stroke-width:3.5}
+.xp{font:600 11px Saira,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}.xp.hot{fill:var(--flare)}
+.node{position:absolute;display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto auto;column-gap:6px;align-content:center;padding:4px 8px;
+  background:var(--panel);border:1px solid var(--line);border-radius:8px;text-decoration:none;box-shadow:0 1px 0 var(--line)}
+.node:hover{border-color:var(--ink)}
+.node.is-played{border:2px solid var(--safe);background:color-mix(in srgb,var(--safe) 14%,var(--panel))}
+.node.onpath{outline:3px solid var(--flare);outline-offset:1px}.node.target{background:color-mix(in srgb,var(--flare) 18%,var(--panel))}
+.nico{grid-row:span 2;width:48px;height:24px;object-fit:contain;align-self:center}
+.nico.ico-none{display:flex;align-items:center;justify-content:center;font:700 11px "Saira Condensed",sans-serif;color:var(--mute);border:1px dashed var(--line);border-radius:4px}
+.nname{font-weight:600;font-size:13px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ncls{font-size:11px;color:var(--mute)}.ncls b{color:var(--safe)}
+.others{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px}
+.otier h3{margin-bottom:6px}
+.chip{display:flex;align-items:center;gap:8px;padding:6px 8px;margin-bottom:6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-decoration:none;font-weight:600;font-size:14px}
+.chip.is-played{border:2px solid var(--safe)}
+.chip .nico{grid-row:auto}
+
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100vw - 32px)}
 #toast.show{opacity:1}
 
