@@ -1,7 +1,7 @@
 name: Deploy to Azure
 
 # Deploys main to the Azure Web App named in the repo variable AZURE_WEBAPP_NAME,
-# using the publish profile in the secret AZURE_WEBAPP_PUBLISH_PROFILE (see docs/azure-setup.md).
+# using the publish profile in the secret AZURE_WEBAPP_PUBLISH_PROFILE.
 on:
   push:
     branches: [main]
