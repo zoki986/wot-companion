@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Personal World of Tanks companion for the Wargaming **EU** server: search, tank stats (stock and top
+Personal World of Tanks companion for the Wargaming **EU** server: search, a sortable all-tanks table, tank stats (stock and top
 configuration), tech trees, compare, spotting calculator. Public site; the owner signs in for extras.
 
 ## Layout

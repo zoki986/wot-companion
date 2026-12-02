@@ -1,6 +1,6 @@
 # WoT Companion
 
-Personal World of Tanks companion (Wargaming **EU**): search, tank stats (stock and top),
+Personal World of Tanks companion (Wargaming **EU**): search, a sortable all-tanks table, tank stats (stock and top),
 tech trees, compare, and the spotting calculator. An ASP.NET Core host serves the page,
 pulls tank data from the Wargaming API and keeps your lists.
 
@@ -36,7 +36,7 @@ Settings (`appsettings.json`, section `Wargaming`): `ApplicationId`, `Region` (e
 
 ### Public site, optional sign-in
 
-Anyone can use search, tank pages, tech trees, compare and the spotting calculator; their lists
+Anyone can use search, the all-tanks table, tank pages, tech trees, compare and the spotting calculator; their lists
 stay in their own browser. Signing in with an account listed in `Access:AllowedUsers` (the owner)
 adds the **Update data** button, keeps lists on the host (`App_Data/state.json`) for every device,
 and shows the played-tanks data, which is hidden from everyone else.

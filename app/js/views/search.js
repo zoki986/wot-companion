@@ -18,7 +18,7 @@ export function searchTanks(query, filters, tanks, playedIds) {
     .slice(0, MAX_RESULTS);
 }
 
-const TYPES = [['lightTank', 'Light tanks'], ['mediumTank', 'Medium tanks'], ['heavyTank', 'Heavy tanks'], ['AT-SPG', 'Tank destroyers'], ['SPG', 'SPGs']];
+export const TYPES = [['lightTank', 'Light tanks'], ['mediumTank', 'Medium tanks'], ['heavyTank', 'Heavy tanks'], ['AT-SPG', 'Tank destroyers'], ['SPG', 'SPGs']];
 
 export function renderSearch(root, ctx) {
   const { core, state } = ctx;
