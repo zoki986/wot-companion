@@ -14,12 +14,17 @@ Azure portal → **Create a resource** → **Web App**.
 | Publish | Code |
 | Runtime stack | **.NET 10 (LTS)** |
 | Operating system | **Windows** |
-| Region | West Europe (or North Europe) |
+| Region | Any EU region with Free quota (Italy North worked; see the note below) |
 | Pricing plan | Create new → **Explore pricing plans** → **Free F1** |
 
 - **Monitoring** tab: Application Insights → **No** (it bills by data volume).
-- **Deployment** tab: leave continuous deployment **off**. This repo brings its own workflow.
+- **Deployment** tab: **Continuous deployment: Disable**, **Basic authentication: Enable** (the publish profile in step 4 needs it).
 - **Review + create** → **Create**.
+
+> **"Operation cannot be completed without additional quota … F1 App Service instances: 0"**
+> means this subscription has no Free quota in that region. Nothing was created; repeat the wizard with
+> another region (Italy North, West Europe, North Europe, Sweden Central). Or request quota at
+> https://aka.ms/azure-quota → App Service → *F1 App Service instances* → new limit 1 (free).
 
 On the app's **Overview**, note the **Default domain** (e.g. `wotc-yourname-abc123.westeurope-01.azurewebsites.net`).
 New apps can get a random suffix, so always copy it from there.
@@ -58,7 +63,7 @@ rather than trusting an unverified identity header.
 
 ## 4. Deploy from GitHub
 
-1. Web app → **Settings → Configuration → General settings** → **SCM Basic Auth Publishing Credentials: On** → Save.
+1. If you didn't enable Basic authentication in the wizard: web app → **Settings → Configuration → General settings** → **SCM Basic Auth Publishing Credentials: On** → Save.
 2. **Overview → Download publish profile**.
 3. GitHub repo → **Settings → Secrets and variables → Actions**:
    - **Secrets** → New: `AZURE_WEBAPP_PUBLISH_PROFILE` = the whole content of the downloaded file.
