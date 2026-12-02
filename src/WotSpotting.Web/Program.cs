@@ -7,6 +7,8 @@ var builder = WebApplication.CreateBuilder(args);
 var settings = builder.Configuration.GetSection("Wargaming").Get<WargamingSettings>() ?? new WargamingSettings();
 if (Environment.GetEnvironmentVariable("WG_APP_ID") is { Length: > 0 } envId)
     settings.ApplicationId = envId;
+if (Environment.GetEnvironmentVariable("WG_ACCOUNT") is { Length: > 0 } envAccount)
+    settings.Account = envAccount;
 var root = builder.Environment.ContentRootPath;
 string Abs(string p) => Path.IsPathRooted(p) ? p : Path.GetFullPath(Path.Combine(root, p));
 // Writable files: next to the app locally, in the persistent %HOME% on Azure App Service.

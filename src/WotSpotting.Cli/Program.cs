@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 using WotSpotting.Core;
 using WotSpotting.Core.Bundling;
 
-// wot-export bundle --app-id <id> [--account sample_player] [--out ./bundle] [--cache ./.wgcache] [--no-icons] [--base-url <url>] [--sample]
+// wot-export bundle --app-id <id> [--account <nickname>] [--out ./bundle] [--cache ./.wgcache] [--no-icons] [--base-url <url>] [--sample]
 // wot-export csv    --app-id <id> [--region eu|na|asia] [--out vehicles.csv] [--top-turret] [--tier n] [--delimiter ";"] [--language en] [--base-url <url>]
 // The application ID can also come from the WG_APP_ID environment variable.
 
@@ -66,7 +66,7 @@ catch (Exception ex) when (ex is WgApiException or HttpRequestException or Argum
 
 static void PrintUsage() => Console.Error.WriteLine("""
     wot-export bundle --app-id <ID> [options]     Build the data bundle for the WoT Companion app
-      --account <nick>      EU nickname for played tanks (default: sample_player; "" to skip)
+      --account <nick>      EU nickname for played tanks (or WG_ACCOUNT; none by default)
       --out <dir>           Output folder (default: ./bundle)
       --cache <dir>         Raw response cache; a rerun resumes from it (default: ./.wgcache)
       --no-icons            Skip tank icons
@@ -91,7 +91,7 @@ sealed record Options(string AppId, string Region, string OutPath, string OutDir
     {
         string? appId = Environment.GetEnvironmentVariable("WG_APP_ID");
         string region = "eu", outPath = "vehicles.csv", outDir = "bundle", cacheDir = ".wgcache", delimiter = ",", language = "en";
-        string? baseUrl = null, account = "sample_player";
+        string? baseUrl = null, account = Environment.GetEnvironmentVariable("WG_ACCOUNT");
         int? tier = null;
         bool topTurret = false, icons = true, sample = false;
 

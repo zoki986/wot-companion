@@ -1,5 +1,5 @@
 // Personal state (favourites, compare list, recent, camo values, spotting inputs).
-// Stored in the artifact db under data/users/<uid>/ so it follows the owner across devices;
+// Stored in the artifact db under data/users/<uid>/ so it follows you across devices;
 // falls back to localStorage (this browser only) when the db isn't available.
 
 const PREFIX = 'wotc.';

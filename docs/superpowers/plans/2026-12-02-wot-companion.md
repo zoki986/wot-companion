@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Server: Wargaming EU only; API base `https://api.worldoftanks.eu`. Account nickname default `sample_player`.
+- Server: Wargaming EU only; API base `https://api.worldoftanks.eu`. Account nickname default `<nickname>`.
 - API throttle ≤ 8 requests/s (Standalone limit is 10/s per IP).
 - Page CSP: no `fetch` to other hosts, no remote images; scripts only inline, own files, or cdnjs/jsdelivr/unpkg. No external libraries are planned.
 - `publish_files`: ≤ 256 files and ≤ 64 MiB per call, ≤ 32 MiB per file; always `mode: "patch"` on republish.
@@ -99,7 +99,7 @@ app/test/*.test.js                   node --test
 - [ ] **Step 1: Failing tests** in `ApiClientTests.cs`:
   - `GetAllVehicles_Reads_All_Pages_And_TechTree_Fields` → 8 vehicles; T-34 `NextTanks` contains T-34-85 id with XP 30200 (fixture value); `ModulesTree` non-empty; `DefaultProfileRaw["turret"]["view_range"] == 350`.
   - `GetVehicleProfile_Returns_Null_On_Invalid_Combination` → fixture error 402 → `null`.
-  - `FindAccountId_Exact_Match` → `sample_player` → fixture id; `account_list_empty` → `null`.
+  - `FindAccountId_Exact_Match` → `<nickname>` → fixture id; `account_list_empty` → `null`.
   - `GetAccountTanks_Maps_Stats` → battles, wins, mark_of_mastery mapped.
   - `Cache_Second_Run_Makes_No_Requests` → two clients on same temp cacheDir; second records 0 requests.
   - `RateLimit_407_Retries` (existing behaviour, now via FakeHandler).
@@ -162,11 +162,11 @@ app/test/*.test.js                   node --test
 - Create: `tools/mock_api.py`, `app/data/` (sample bundle generated from fixtures), `README.md` (rewrite)
 
 **Interfaces:**
-- Produces: `wot-export bundle --app-id <id> [--account sample_player] [--out ./bundle] [--cache ./.wgcache] [--no-icons] [--base-url <url>] [--sample]` (`--sample` sets `manifest.sample = true`); exit 0 valid, 3 when `BundleValidator` reports problems (files still written, problems printed). `wot-export csv …` keeps the old options.
+- Produces: `wot-export bundle --app-id <id> [--account <nickname>] [--out ./bundle] [--cache ./.wgcache] [--no-icons] [--base-url <url>] [--sample]` (`--sample` sets `manifest.sample = true`); exit 0 valid, 3 when `BundleValidator` reports problems (files still written, problems printed). `wot-export csv …` keeps the old options.
 
 - [ ] **Step 1:** `tools/mock_api.py <fixturesDir> <port>` serves the Task 2 fixtures by path + query (`page_no`, `tank_id`, `gun_id`, `search`).
 - [ ] **Step 2:** Implement the command; argument parsing errors → usage + exit 1.
-- [ ] **Step 3:** Verify: start mock, run `bundle --base-url http://127.0.0.1:8765 --sample --out app/data` → exit 0, prints `8 tanks, 2 nations, account: sample_player`; run again → `0 API requests (cache)`.
+- [ ] **Step 3:** Verify: start mock, run `bundle --base-url http://127.0.0.1:8765 --sample --out app/data` → exit 0, prints `8 tanks, 2 nations, account: <nickname>`; run again → `0 API requests (cache)`.
 - [ ] **Step 4:** README: data refresh workflow from spec 5.6, CLI usage, test commands.
 - [ ] **Step 5:** Commit `feat(cli): bundle command, mock api, sample data`.
 

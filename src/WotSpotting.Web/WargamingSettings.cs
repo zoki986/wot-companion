@@ -5,7 +5,8 @@ public sealed class WargamingSettings
 {
     public string ApplicationId { get; set; } = "";
     public string Region { get; set; } = "eu";
-    public string Account { get; set; } = "sample_player";
+    /// <summary>EU nickname for played-tank data; empty = none. WG_ACCOUNT overrides it.</summary>
+    public string Account { get; set; } = "";
     public string Language { get; set; } = "en";
     public string? BaseUrl { get; set; }
     /// <summary>Where refreshed bundles are written and served from (/data).</summary>

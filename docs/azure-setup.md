@@ -31,7 +31,8 @@ Web app → **Settings → Environment variables** → **App settings** → add:
 | Name | Value |
 |---|---|
 | `WG_APP_ID` | Your Wargaming application ID |
-| `Access__AllowedUsers__0` | `allowed-user` (your GitHub username) |
+| `Access__AllowedUsers__0` | Your GitHub username |
+| `WG_ACCOUNT` | Your WoT EU nickname (optional: shows the tanks you've played) |
 
 Use a Wargaming application of type **Mobile/Standalone**. App Service sends requests from several
 outbound IPs, and a *Server* application accepts at most 5 whitelisted IPs.

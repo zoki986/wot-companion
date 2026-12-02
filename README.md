@@ -32,7 +32,7 @@ Get an application ID at developers.wargaming.net → My Applications → Add ap
 For this host use **Server** if it runs on a machine with a fixed IP, otherwise **Mobile/Standalone**.
 
 Settings (`appsettings.json`, section `Wargaming`): `ApplicationId`, `Region` (eu), `Account`
-(sample_player), `DataDir`, `CacheDir`, `StateFile`. Everything the host writes goes to `App_Data/`.
+(your EU nickname, or the `WG_ACCOUNT` environment variable; empty = no played-tank data), `DataDir`, `CacheDir`, `StateFile`. Everything the host writes goes to `App_Data/`.
 
 ### Your lists
 
