@@ -1,3 +1,4 @@
 bin/
 obj/
 vehicles-cache.json*
+.superpowers/
