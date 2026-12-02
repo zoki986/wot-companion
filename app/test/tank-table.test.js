@@ -77,3 +77,17 @@ test('tankMatcher matches like search', () => {
   assert.deepEqual(tanks.filter(tankMatcher('skoda', {}, new Set())).map(t => t.name), ['Škoda T 50']);
   assert.equal(tanks.filter(tankMatcher('', {}, new Set())).length, 8, 'no query and no filter matches everything');
 });
+
+test('readListSettings drops saved filters the current data cannot show', () => {
+  const allowed = { tiers: [1, 5, 9], nations: ['ussr', 'czech'], types: ['mediumTank'], played: false };
+  const s = readListSettings({ filters: { tier: {}, nation: 'germany', type: 'mediumTank', premium: 'only', playedOnly: true } }, allowed);
+  assert.deepEqual(s.filters, { type: 'mediumTank', premium: 'only' });
+  assert.deepEqual(readListSettings({ filters: { tier: '5', nation: 'ussr', playedOnly: true, premium: 'gold' } }, { ...allowed, played: true }).filters,
+    { tier: '5', nation: 'ussr', playedOnly: true });
+});
+
+test('a tank without stats sorts last on a stat column', () => {
+  const rows = buildRows(tanks, recordsOf(ussr), 'top');
+  assert.deepEqual(sortRows(rows, { key: 'hp', dir: 'desc' }).slice(-2).map(r => r.tank.nation), ['czech', 'czech']);
+  assert.deepEqual(sortRows(rows, { key: 'hp', dir: 'asc' }).slice(-2).map(r => r.tank.nation), ['czech', 'czech']);
+});

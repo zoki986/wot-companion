@@ -8,15 +8,31 @@ const STAT_BY_KEY = new Map(STAT_ROWS.map(r => [r.key, r]));
 const IDENTITY_KEYS = ['tier', 'name', 'nation', 'type'];
 const isSortKey = k => IDENTITY_KEYS.includes(k) || STAT_BY_KEY.has(k);
 
-/** Saved settings merged over the defaults; anything unknown or malformed falls back. */
-export function readListSettings(saved) {
+/**
+ * Saved settings merged over the defaults; anything unknown or malformed falls back.
+ * @param allowed { tiers, nations, types, played } what the current data can show; filters outside it are dropped,
+ *   so a stale saved filter can't hide every tank behind a control that no longer offers it.
+ */
+export function readListSettings(saved, allowed = null) {
   const s = saved && typeof saved === 'object' ? saved : {};
   const columns = Array.isArray(s.columns) ? s.columns.filter(k => STAT_BY_KEY.has(k)) : [...DEFAULT_COLUMNS];
   const sort = s.sort && isSortKey(s.sort.key) && (s.sort.dir === 'asc' || s.sort.dir === 'desc')
     ? { key: s.sort.key, dir: s.sort.dir } : { ...DEFAULT_LIST.sort };
-  const filters = s.filters && typeof s.filters === 'object' && !Array.isArray(s.filters) ? { ...s.filters } : {};
+  const filters = cleanFilters(s.filters, allowed);
   const config = s.config === 'stock' ? 'stock' : 'top';
   return { columns, sort, filters, config };
+}
+
+function cleanFilters(saved, allowed) {
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {};
+  const ok = (v, list) => (typeof v === 'string' || typeof v === 'number') && (!list || list.map(String).includes(String(v)));
+  const out = {};
+  if (ok(saved.tier, allowed?.tiers)) out.tier = saved.tier;
+  if (ok(saved.nation, allowed?.nations)) out.nation = saved.nation;
+  if (ok(saved.type, allowed?.types)) out.type = saved.type;
+  if (saved.premium === 'only' || saved.premium === 'none') out.premium = saved.premium;
+  if (saved.playedOnly === true && (allowed ? allowed.played : true)) out.playedOnly = true;
+  return out;
 }
 
 /** One row per index tank; a tank without a nation record gets null stats. */

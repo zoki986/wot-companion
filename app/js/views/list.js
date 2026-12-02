@@ -17,10 +17,10 @@ const SHORT = {
 
 export async function renderList(root, ctx) {
   const { core, state } = ctx;
-  let settings = readListSettings(state.get('list'));
-  const save = () => state.set('list', settings);
   const nations = core.manifest.nations;
   const tiers = [...new Set(core.index.tanks.map(t => t.tier))].sort((a, b) => a - b);
+  let settings = readListSettings(state.get('list'), { tiers, nations, types: TYPES.map(([v]) => v), played: Boolean(core.account) });
+  const save = () => state.set('list', settings);
   const opt = (v, label, cur) => `<option value="${esc(v)}"${String(cur ?? '') === String(v) ? ' selected' : ''}>${esc(label)}</option>`;
   const f = settings.filters;
 
@@ -72,14 +72,13 @@ export async function renderList(root, ctx) {
     const rows = sortRows(buildRows(core.index.tanks.filter(match), records, settings.config), settings.sort);
     const cols = STAT_ROWS.filter(r => settings.columns.includes(r.key));
     $('#l-count').textContent = `${rows.length} of ${core.index.tanks.length} tanks · ${settings.config === 'top' ? 'top' : 'stock'} configuration`;
-    if (!rows.length) { $('#l-table').innerHTML = '<p class="empty">No tank matches. Try fewer letters or clear a filter.</p>'; return; }
     const tier = head('tier', 'Tier'), name = head('name', 'Name'), type = head('type', 'Class'), nation = head('nation', 'Nation');
     const stats = cols.map(r => head(r.key, SHORT[r.key] ?? r.label, r.label, r.unit));
     $('#l-table').innerHTML = `<table class="alltanks"><thead><tr>
         <th class="stick"${tier.aria || name.aria}>${tier.html} ${name.html}</th>
         <th${type.aria}>${type.html}</th><th${nation.aria}>${nation.html}</th>
         ${stats.map(s => `<th${s.aria}>${s.html}</th>`).join('')}<th><span class="sr">Actions</span></th>
-      </tr></thead><tbody>${rows.map(({ tank: t, values }) => `<tr data-id="${t.id}">
+      </tr></thead><tbody>${rows.length ? '' : `<tr class="none"><td colspan="${cols.length + 4}"><p class="empty">No tank matches. Try fewer letters or clear a filter.</p></td></tr>`}${rows.map(({ tank: t, values }) => `<tr data-id="${t.id}">
         <td class="stick"><div class="nm"><span class="lt">${roman(t.tier)}</span>${tankIcon(core, t)}<a href="#tank-${t.id}">${esc(t.name)}</a>${t.isPremium ? ' <span class="prem">premium</span>' : ''} ${playedBadge(core, t.id)}</div></td>
         <td>${esc(CLASSES[t.type] ?? t.type)}</td><td>${esc(ctx.nationName(t.nation))}</td>
         ${cols.map(r => `<td>${formatStat(values[r.key], r.digits)}</td>`).join('')}
