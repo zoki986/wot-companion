@@ -29,7 +29,7 @@ builder.Services.AddSingleton(sp => new RefreshService(settings, null, sp.GetReq
 
 var app = builder.Build();
 
-// Only listed accounts (when Access:AllowedUsers is set; needs App Service sign-in, see docs/azure-setup.md).
+// Only listed accounts (when Access:AllowedUsers is set; needs App Service sign-in).
 app.Use(async (ctx, next) =>
 {
     var result = gate.Check(ctx.Request.Headers["X-MS-CLIENT-PRINCIPAL-NAME"].FirstOrDefault());
