@@ -1,71 +1,54 @@
-# WotSpotting
+# WoT Companion
 
-World of Tanks spotting calculator: a local web UI plus a CSV exporter. Both use the Wargaming Public API.
+Personal World of Tanks companion (Wargaming **EU**): search, tank stats (stock and top),
+tech trees, compare, and the spotting calculator. The UI is a claude.ai artifact that opens
+on any device; a .NET tool builds the data it shows.
+
+Design: `docs/superpowers/specs/2026-12-02-wot-companion-design.md`
 
 ```
-src/
-  WotSpotting.Core   API client (throttling, paging, retry) + VehicleCatalog (stock / top-turret view range)
-  WotSpotting.Cli    wot-export: writes vehicles to CSV
-  WotSpotting.Web    ASP.NET Core minimal API + calculator page (wwwroot/index.html)
+src/WotSpotting.Core   API client, top-configuration selector, bundle builder/writer
+src/WotSpotting.Cli    wot-export: `bundle` (data for the app) and `csv` (spreadsheet export)
+tests/WotSpotting.Tests  package-free test runner + canned API fixtures
+app/                   the artifact: index.html, js/, app.css, data/ (the bundle)
+tools/                 make_fixtures.py, mock_api.py
 ```
 
-## Get an application ID
+## Refresh the data (after a game patch)
 
-developers.wargaming.net → My Applications → Add application. Pick **Mobile/Standalone**
-(no IP whitelist). If you later host the web app on a server with a fixed IP, a **Server** app is
-also fine.
+1. On either PC, in `src/WotSpotting.Cli`:
 
-## Web UI
+   ```bash
+   dotnet run -- bundle --app-id YOUR_APP_ID --account sample_player --out ../../app/data
+   ```
+
+   About 2,000–3,500 API requests, 5–8 minutes. Responses are cached in `.wgcache/`, so an
+   interrupted run resumes where it stopped. Delete `.wgcache/` to force fresh data.
+   Exit code 3 means the bundle was written but validation found problems (listed in the output).
+2. In a Claude chat on that PC: **"publish the new WoT data"**. Claude reads `app/data`
+   through the desktop app and republishes only the data files.
+3. The app shows the new data date.
+
+Get an application ID at developers.wargaming.net → My Applications → Add application → *Mobile/Standalone*.
+`WG_APP_ID` can replace `--app-id`.
+
+## Without an app ID (development)
 
 ```bash
-cd src/WotSpotting.Web
-export WG_APP_ID=your_id            # PowerShell: $env:WG_APP_ID="your_id"
-dotnet run
+python3 tools/mock_api.py tests/WotSpotting.Tests/Fixtures 8765 &
+dotnet run --project src/WotSpotting.Cli -- bundle --app-id x --base-url http://127.0.0.1:8765 --sample --out app/data
 ```
 
-Open http://localhost:5080 and press **Update from API**. The list is saved to
-`vehicles-cache.json`, so later starts make no API calls. Refresh after a game patch.
+The fixtures are 8 made-up-but-realistic tanks; the app shows a "sample data" banner.
 
-- **Update from API**: stock turret view range, about 10 requests in total.
-- **Update (top turrets)**: best view range across all turrets, with one request per turret.
-  It takes a few minutes.
-
-Settings live in `appsettings.json` under `Wargaming` (ApplicationId, Region `eu|na|asia`, Language,
-CacheFile). The port is set by `Urls`.
-
-With no application ID you can still use the page: export a CSV with the CLI and import it under
-"Import a CSV from wot-export". The imported list is remembered in the browser.
-
-### Endpoints
-
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/api/status` | Configured?, cache date, count |
-| GET | `/api/vehicles` | Cached vehicle list |
-| POST | `/api/vehicles/refresh?topTurret=true` | Re-download from the API |
-
-## CLI
+## Tests
 
 ```bash
-cd src/WotSpotting.Cli
-dotnet run -- --app-id YOUR_ID --region eu --top-turret --delimiter ";" --out vehicles.csv
+dotnet run --project tests/WotSpotting.Tests   # .NET (no NuGet packages needed)
+node --test app/test                          # front-end logic
 ```
 
-Options: `--region`, `--out`, `--top-turret`, `--tier`, `--delimiter`, `--language`, `--base-url`.
+## Played tanks
 
-## Calculator
-
-Formulas come from iyouxin's Spotting Calculator V5 (the "extended" sheet):
-
-```
-Spot = VR − (Camo/100 × CVSmove + Bush × CVSbush) × Retention × (VR − 50), clamped to 50–445 m
-CVSbush = 1 / 0.85 / 0.8, CVSmove = 1 / 0.9 / 0.875   (no CVS / CVS 15% / CVS 20%)
-Fired, in bush: bush capped at 50%, Retention = after-firing camo / camo
-Unspotted kill range = velocity / 6 − 5
-```
-
-All 72 cells were checked against the workbook's cached results: 70 match exactly. The 2 that differ
-(moving, CVS 20%, fired in bush, 80% and 50% bush) are a bug in the workbook, where cell H18 mixes
-0.875, 0.85 and 0.9 inside one IF. This page uses 0.875 throughout.
-
-**Not in the API:** camouflage values. Enter them yourself, for example from tanks.gg.
+The account data is tanks **played** on EU (battles, wins, mastery), from public API data.
+It can't show researched-but-unplayed tanks or current garage contents; those need a Wargaming login.

@@ -158,7 +158,7 @@ public sealed class WgApiClient : IDisposable
     {
         var cacheFile = CacheFile(relativeUrl, ".json");
         if (cacheFile is not null && File.Exists(cacheFile))
-            return JsonSerializer.Deserialize<ApiResponse<T>>(await File.ReadAllTextAsync(cacheFile, ct), JsonOptions)!;
+            return Checked(JsonSerializer.Deserialize<ApiResponse<T>>(await File.ReadAllTextAsync(cacheFile, ct), JsonOptions)!);
 
         var url = relativeUrl + (relativeUrl.Contains('?') ? "&" : "?") + "application_id=" + Uri.EscapeDataString(_applicationId);
         const int maxAttempts = 4;
@@ -172,20 +172,27 @@ public sealed class WgApiClient : IDisposable
             var response = JsonSerializer.Deserialize<ApiResponse<T>>(body, JsonOptions)
                            ?? throw new WgApiException("Empty response");
 
-            if (response.Status == "ok")
-            {
-                if (cacheFile is not null) await File.WriteAllTextAsync(cacheFile, body, ct);
-                return response;
-            }
-
             var error = response.Error;
-            if (error?.Code == 407 && error.Message == "REQUEST_LIMIT_EXCEEDED" && attempt < maxAttempts)
+            bool transient = error?.Code == 407 || error?.Code >= 500;
+            if (transient && error!.Message == "REQUEST_LIMIT_EXCEEDED" && attempt < maxAttempts)
             {
                 await Task.Delay(TimeSpan.FromSeconds(attempt), ct);
                 continue;
             }
-            throw new WgApiException($"{error?.Code} {error?.Message} (field: {error?.Field}, value: {error?.Value})");
+
+            // Successful answers and deterministic rejections (e.g. an invalid module combination) are cached;
+            // rate limits and server errors are not.
+            if (cacheFile is not null && !transient)
+                await File.WriteAllTextAsync(cacheFile, body, ct);
+            return Checked(response);
         }
+    }
+
+    private static ApiResponse<T> Checked<T>(ApiResponse<T> response)
+    {
+        if (response.Status == "ok") return response;
+        var e = response.Error;
+        throw new WgApiException($"{e?.Code} {e?.Message} (field: {e?.Field}, value: {e?.Value})");
     }
 
     /// <summary>Cache key ignores application_id, so a new app id still reuses the cache.</summary>

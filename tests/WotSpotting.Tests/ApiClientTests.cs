@@ -87,6 +87,27 @@ public static class ApiClientTests
             Equal(8, again.Count);
         });
 
+        Test("Cache_Rejected_Profile_Not_Requested_Again", async () =>
+        {
+            var dir = Directory.CreateTempSubdirectory("wgcache").FullName;
+            var rejected = new ModuleSet(110, 114, 116, 118, 120);
+            await Client(Standard(), dir).GetVehicleProfileAsync(T34, rejected, default);
+            var second = Standard();
+            var p = await Client(second, dir).GetVehicleProfileAsync(T34, rejected, default);
+            True(p is null, "still rejected from cache");
+            Equal(0, second.Requests.Count, "second run requests");
+        });
+
+        Test("Cache_Does_Not_Store_Rate_Limit_Errors", async () =>
+        {
+            var dir = Directory.CreateTempSubdirectory("wgcache").FullName;
+            var flaky = new FlakyHandler(new FakeHandler().Map("/wot/encyclopedia/modules/", "rate_limit.json"), Standard());
+            await new WgApiClient(BaseUrl, "x", 1000, flaky, dir).GetModuleTiersAsync(default);
+            var second = Standard();
+            Equal(6, (await Client(second, dir).GetModuleTiersAsync(default))[114]);
+            Equal(0, second.Requests.Count, "served from cache after the retry succeeded");
+        });
+
         Test("RateLimit_407_Retries", async () =>
         {
             var h = new FakeHandler()
