@@ -9,9 +9,12 @@ if (Environment.GetEnvironmentVariable("WG_APP_ID") is { Length: > 0 } envId)
     settings.ApplicationId = envId;
 var root = builder.Environment.ContentRootPath;
 string Abs(string p) => Path.IsPathRooted(p) ? p : Path.GetFullPath(Path.Combine(root, p));
-settings.DataDir = Abs(settings.DataDir);
-settings.CacheDir = Abs(settings.CacheDir);
-settings.StateFile = Abs(settings.StateFile);
+// Writable files: next to the app locally, in the persistent %HOME% on Azure App Service.
+string Data(string p) => HostPaths.Resolve(p, root, Environment.GetEnvironmentVariable);
+settings.DataDir = Data(settings.DataDir);
+settings.CacheDir = Data(settings.CacheDir);
+settings.StateFile = Data(settings.StateFile);
+var gate = new AccessGate(builder.Configuration.GetSection("Access:AllowedUsers").Get<string[]>() ?? [], Environment.GetEnvironmentVariable);
 
 // The page: ../../app while developing from the repo, wwwroot after `dotnet publish`.
 var appRoot = builder.Configuration["AppRoot"] is { Length: > 0 } configured ? Abs(configured)
@@ -23,6 +26,16 @@ builder.Services.AddSingleton(new StateStore(settings.StateFile));
 builder.Services.AddSingleton(sp => new RefreshService(settings, null, sp.GetRequiredService<ILogger<RefreshService>>()));
 
 var app = builder.Build();
+
+// Only listed accounts (when Access:AllowedUsers is set; needs App Service sign-in, see docs/azure-setup.md).
+app.Use(async (ctx, next) =>
+{
+    var result = gate.Check(ctx.Request.Headers["X-MS-CLIENT-PRINCIPAL-NAME"].FirstOrDefault());
+    if (result.Decision == AccessDecision.Allow) { await next(); return; }
+    ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+    ctx.Response.ContentType = "text/plain; charset=utf-8";
+    await ctx.Response.WriteAsync("WoT Companion: access denied. " + result.Message);
+});
 var pageFiles = new PhysicalFileProvider(appRoot);
 
 // /data comes wholly from the refreshed bundle once one exists, otherwise from the sample shipped with the page.
@@ -76,6 +89,7 @@ app.UseStaticFiles(new StaticFileOptions
     OnPrepareResponse = c => c.Context.Response.Headers.CacheControl = "no-cache",
 });
 
+app.Logger.LogInformation("Access: {Mode}", gate.Enabled ? "allowlist" : "open (local use)");
 app.Logger.LogInformation("WoT Companion serving {AppRoot}; data from {Source}", appRoot,
     app.Services.GetRequiredService<RefreshService>().HasBundle ? settings.DataDir : "sample data");
 app.Run();
