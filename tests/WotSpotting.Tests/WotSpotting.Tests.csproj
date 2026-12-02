@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\WotSpotting.Core\WotSpotting.Core.csproj" />
+    <ProjectReference Include="..\..\src\WotSpotting.Web\WotSpotting.Web.csproj" />
   </ItemGroup>
 
   <ItemGroup>

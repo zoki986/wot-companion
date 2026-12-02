@@ -1,10 +1,10 @@
 # WoT Companion — design
 
-Date: 2026-12-02 · Owner: the owner · Status: draft for approval
+Date: 2026-12-02 · Owner: project owner · Status: draft for approval
 
 ## 1. Intent
 
-A personal World of Tanks companion for one player (the owner) on the **Wargaming EU** server.
+A personal World of Tanks companion for one player  on the **Wargaming EU** server.
 It replaces juggling tanks.gg, the in-game garage and an Excel spotting sheet with one tool
 that opens on both of his PCs (one has the game installed, one does not) and on his phone.
 
@@ -28,7 +28,7 @@ Calculator V5) becomes one feature among four.
 - Spotting calculator: enemy view range from data, own camo from data (phase 2) or entered by hand.
 - Works identically on both PCs and the phone; personal inputs (camo values, favourites,
   compare list, spotting inputs) are the same on every device.
-- Knows the owner's own tanks (EU account **sample_player**): marks played tanks in the tree, search and
+- Knows the owner's own tanks (EU account (configured nickname)): marks played tanks in the tree, search and
   compare, shows his battles / win rate / mastery per tank, and counts the XP left to a target tank.
 - Refreshing data after a game patch takes one command plus one request to Claude.
 
@@ -143,7 +143,7 @@ Size expectation: ~900 tanks; `index.json` well under 1 MB; nation files a few h
 
 ### 5.3a the owner's tanks
 
-- Account lookup: `/wot/account/list/?search=sample_player&type=exact` → `account_id` (stored in the
+- Account lookup: `/wot/account/list/?search=<nickname>&type=exact` → `account_id` (stored in the
   tool's config after the first run, so a later nickname change doesn't break it).
 - Played tanks: `/wot/account/tanks/?account_id=…` → `tank_id`, `statistics.battles`,
   `statistics.wins`, `mark_of_mastery`. Public data, no login.
@@ -214,7 +214,7 @@ so in one line.
 
 ### 5.6 Data refresh workflow
 
-1. On either PC: `wot-export bundle --app-id … --account sample_player --out ./bundle` (phase 2 on the gaming PC adds
+1. On either PC: `wot-export bundle --app-id … --account <nickname> --out ./bundle` (phase 2 on the gaming PC adds
    `--game-dir "C:\Games\World_of_Tanks_EU"`).
 2. In a Claude chat on that PC: "publish the new WoT data". Claude reads `./bundle` through the
    device bridge and republishes only the `data/` files in patch mode.

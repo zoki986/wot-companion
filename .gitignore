@@ -3,3 +3,4 @@ obj/
 vehicles-cache.json*
 .superpowers/
 .wgcache/
+App_Data/

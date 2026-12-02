@@ -1,0 +1,33 @@
+name: Deploy to Azure
+
+# Deploys main to the Azure Web App named in the repo variable AZURE_WEBAPP_NAME,
+# using the publish profile in the secret AZURE_WEBAPP_PUBLISH_PROFILE (see docs/azure-setup.md).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    if: vars.AZURE_WEBAPP_NAME != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Tests
+        run: |
+          dotnet run -c Release --project tests/WotSpotting.Tests
+          npm test
+      - name: Publish
+        run: dotnet publish src/WotSpotting.Web -c Release -o publish
+      - name: Deploy
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: publish
