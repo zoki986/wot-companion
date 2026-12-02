@@ -1,5 +1,5 @@
 import { loadCore, loadNation, BundleError } from './data.js';
-import { createState } from './state.js';
+import { createState, serverDb } from './state.js';
 import { parseHash } from './router.js';
 import { nationName, fillIcons } from './ui.js';
 import { escapeHtml } from './lib/text.js';
@@ -8,9 +8,14 @@ import { MAX_COMPARE } from './actions.js';
 {
   const $ = id => document.getElementById(id);
 
+  // Served by the ASP.NET host → its /api; published as a claude.ai artifact → the artifact db; else this browser only.
+  const serverStatus = fetch('api/status', { cache: 'no-store' })
+    .then(r => (r.ok && (r.headers.get('content-type') ?? '').includes('json') ? r.json() : null))
+    .catch(() => null);
   const state = createState({
-    getDb: async () => (window.claude?.use ? window.claude.use('db') : null),
+    getDb: async () => ((await serverStatus) ? serverDb() : window.claude?.use ? window.claude.use('db') : null),
     getUserId: async () => {
+      if (await serverStatus) return 'me';
       const user = window.claude?.use ? await window.claude.use('user') : null;
       return user ? await user.id() : null;
     },
@@ -70,6 +75,30 @@ import { MAX_COMPARE } from './actions.js';
   };
   let a11yFocus = false;
 
+  // "Update data" (ASP.NET host only): starts a refresh on the server and follows its progress.
+  const setupRefresh = st => {
+    const box = $('refreshBox');
+    if (!st.configured) { box.textContent = 'Data updates need a Wargaming application ID on the server (see README).'; return; }
+    const follow = () => {
+      box.innerHTML = '<span id="refreshMsg">Updating data…</span>';
+      const tick = async () => {
+        const now = await fetch('api/status', { cache: 'no-store' }).then(r => r.json()).catch(() => null);
+        const r = now?.refresh;
+        if (r?.running) { $('refreshMsg').textContent = `Updating data: ${r.message ?? '…'}`; setTimeout(tick, 2000); return; }
+        if (r?.error) { box.textContent = `Data update failed: ${r.error}`; return; }
+        location.reload();
+      };
+      tick();
+    };
+    if (st.refresh?.running) { follow(); return; }
+    box.innerHTML = '<button type="button" class="mini" id="refreshBtn">Update data</button>';
+    $('refreshBtn').addEventListener('click', async () => {
+      const res = await fetch('api/data/refresh', { method: 'POST' }).catch(() => null);
+      if (res && (res.status === 202 || res.status === 409)) follow();
+      else toast(`Couldn't start the update${res ? ` (HTTP ${res.status})` : ''}.`);
+    });
+  };
+
   (async () => {
     try {
       const core = await loadCore();
@@ -86,6 +115,7 @@ import { MAX_COMPARE } from './actions.js';
       showStateInfo();
       state.onChange(() => showStateInfo());
       state.ready.then(() => { showStateInfo(); if (state.mode === 'db') render(); });
+      serverStatus.then(st => { if (st) setupRefresh(st); });
       window.addEventListener('hashchange', () => { a11yFocus = true; render(); });
       await render();
       core.iconsReady.then(() => {

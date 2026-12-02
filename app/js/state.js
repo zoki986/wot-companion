@@ -65,3 +65,30 @@ export function createState(provider, storage = globalThis.localStorage ?? null)
 
   return api;
 }
+
+/**
+ * The ASP.NET host's /api/state, shaped like the parts of the artifact db that createState uses:
+ * collection(path).get() and collection(path).doc(key).set({ value }).
+ */
+export function serverDb(fetchFn = fetch) {
+  const fail = async res => { throw { code: `http_${res.status}` }; };
+  return {
+    collection: () => ({
+      async get() {
+        const res = await fetchFn('api/state');
+        if (!res.ok) return fail(res);
+        const all = await res.json();
+        const docs = Object.entries(all ?? {}).map(([id, value]) => ({ id, exists: true, data: () => ({ value }) }));
+        return { docs, size: docs.length, empty: docs.length === 0 };
+      },
+      doc: key => ({
+        async set(body) {
+          const res = await fetchFn(`api/state/${encodeURIComponent(key)}`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ value: body.value ?? null }),
+          });
+          if (!res.ok) return fail(res);
+        },
+      }),
+    }),
+  };
+}

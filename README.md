@@ -1,45 +1,73 @@
 # WoT Companion
 
 Personal World of Tanks companion (Wargaming **EU**): search, tank stats (stock and top),
-tech trees, compare, and the spotting calculator. The UI is a claude.ai artifact that opens
-on any device; a .NET tool builds the data it shows.
+tech trees, compare, and the spotting calculator. An ASP.NET Core host serves the page,
+pulls tank data from the Wargaming API and keeps your lists.
 
 Design: `docs/superpowers/specs/2026-12-02-wot-companion-design.md`
 
 ```
 src/WotSpotting.Core   API client, top-configuration selector, bundle builder/writer
-src/WotSpotting.Cli    wot-export: `bundle` (data for the app) and `csv` (spreadsheet export)
+src/WotSpotting.Web    ASP.NET Core host: serves the app, updates data, stores your lists
+src/WotSpotting.Cli    wot-export: `bundle` (data files) and `csv` (spreadsheet export)
 tests/WotSpotting.Tests  package-free test runner + canned API fixtures
-app/                   the artifact: index.html, js/, app.css, data/ (the bundle)
+app/                   the page: index.html, js/, app.css, data/ (sample bundle)
 tools/                 make_fixtures.py, mock_api.py
 ```
 
-## Refresh the data (after a game patch)
+## Run it
 
-1. On either PC, in `src/WotSpotting.Cli`:
+```bash
+cd src/WotSpotting.Web
+export WG_APP_ID=YOUR_APP_ID        # PowerShell: $env:WG_APP_ID="YOUR_APP_ID"
+dotnet run
+```
 
-   ```bash
-   dotnet run -- bundle --app-id YOUR_APP_ID --account sample_player --out ../../app/data
-   ```
+Open http://localhost:5080 and press **Update data** in the header. The first update makes about
+2,000–3,500 Wargaming API requests (5–8 minutes); responses are cached in `App_Data/wgcache`,
+so an interrupted update resumes and later updates after a patch are quicker.
+Until the first update the page shows 8 sample tanks.
 
-   About 2,000–3,500 API requests, 5–8 minutes. Responses are cached in `.wgcache/`, so an
-   interrupted run resumes where it stopped. Delete `.wgcache/` to force fresh data.
-   Exit code 3 means the bundle was written but validation found problems (listed in the output).
-2. In a Claude chat on that PC: **"publish the new WoT data"**. Claude reads `app/data`
-   through the desktop app and republishes only the data files.
-3. The app shows the new data date.
+Get an application ID at developers.wargaming.net → My Applications → Add application.
+For this host use **Server** if it runs on a machine with a fixed IP, otherwise **Mobile/Standalone**.
 
-Get an application ID at developers.wargaming.net → My Applications → Add application → *Mobile/Standalone*.
-`WG_APP_ID` can replace `--app-id`.
+Settings (`appsettings.json`, section `Wargaming`): `ApplicationId`, `Region` (eu), `Account`
+(sample_player), `DataDir`, `CacheDir`, `StateFile`. Everything the host writes goes to `App_Data/`.
 
-## Without an app ID (development)
+### Your lists
+
+Favourites, the compare list, recently viewed, tech-tree targets and camo values are stored by the
+host in `App_Data/state.json`, so every browser that uses the same host sees the same lists.
+Opened from a static copy (no host), the page keeps them in that browser only.
+
+### Security
+
+The host listens on `localhost` only and has **no login**: anyone who can reach it can change your
+lists and start a data update. Don't expose it to the internet without putting authentication in
+front of it (e.g. a reverse proxy with a password, or Azure App Service authentication).
+
+### Endpoints
+
+| Method | Path | |
+|---|---|---|
+| GET | `/data/*.json` | Data bundle (the updated one, or the sample until the first update) |
+| GET | `/api/status` | Configured?, data source, update progress |
+| POST | `/api/data/refresh` | Start a data update (202; 409 while one runs) |
+| GET | `/api/state` | All saved lists |
+| PUT | `/api/state/{key}` | Save one: `{"value": …}`; `null` removes it |
+
+## Without the host
+
+`wot-export bundle --app-id … --out app/data` writes the same data files; `app/` is a static site
+and can be served by anything (it ran as a claude.ai artifact first).
+
+## Development without an app ID
 
 ```bash
 python3 tools/mock_api.py tests/WotSpotting.Tests/Fixtures 8765 &
-dotnet run --project src/WotSpotting.Cli -- bundle --app-id x --base-url http://127.0.0.1:8765 --sample --out app/data
+cd src/WotSpotting.Web
+WG_APP_ID=x Wargaming__BaseUrl=http://127.0.0.1:8765 dotnet run
 ```
-
-The fixtures are 8 made-up-but-realistic tanks; the app shows a "sample data" banner.
 
 ## Tests
 

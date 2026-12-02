@@ -1,0 +1,81 @@
+using System.Text.Json.Nodes;
+using Microsoft.Extensions.FileProviders;
+using WotSpotting.Web;
+
+var builder = WebApplication.CreateBuilder(args);
+
+var settings = builder.Configuration.GetSection("Wargaming").Get<WargamingSettings>() ?? new WargamingSettings();
+if (Environment.GetEnvironmentVariable("WG_APP_ID") is { Length: > 0 } envId)
+    settings.ApplicationId = envId;
+var root = builder.Environment.ContentRootPath;
+string Abs(string p) => Path.IsPathRooted(p) ? p : Path.GetFullPath(Path.Combine(root, p));
+settings.DataDir = Abs(settings.DataDir);
+settings.CacheDir = Abs(settings.CacheDir);
+settings.StateFile = Abs(settings.StateFile);
+
+// The page: ../../app while developing from the repo, wwwroot after `dotnet publish`.
+var appRoot = builder.Configuration["AppRoot"] is { Length: > 0 } configured ? Abs(configured)
+    : Directory.Exists(Path.Combine(root, "../../app/js")) ? Path.GetFullPath(Path.Combine(root, "../../app"))
+    : Path.Combine(root, "wwwroot");
+
+builder.Services.AddSingleton(settings);
+builder.Services.AddSingleton(new StateStore(settings.StateFile));
+builder.Services.AddSingleton(sp => new RefreshService(settings, null, sp.GetRequiredService<ILogger<RefreshService>>()));
+
+var app = builder.Build();
+var pageFiles = new PhysicalFileProvider(appRoot);
+
+// /data comes wholly from the refreshed bundle once one exists, otherwise from the sample shipped with the page.
+// Never a mix: a bundle without account.json must not pick up the sample's.
+app.MapGet("/data/{**path}", (string path, RefreshService refresh) =>
+{
+    var baseDir = refresh.HasBundle ? refresh.DataDir : Path.Combine(appRoot, "data");
+    var full = Path.GetFullPath(Path.Combine(baseDir, path ?? ""));
+    if (!full.StartsWith(Path.GetFullPath(baseDir) + Path.DirectorySeparatorChar) || !full.EndsWith(".json") || !File.Exists(full))
+        return Results.NotFound();
+    return Results.File(full, "application/json; charset=utf-8");
+});
+
+app.MapGet("/api/status", (RefreshService refresh) => Results.Ok(new
+{
+    configured = refresh.Configured,
+    dataSource = refresh.HasBundle ? "bundle" : "sample",
+    refresh = refresh.Status,
+}));
+
+app.MapPost("/api/data/refresh", (RefreshService refresh) =>
+    !refresh.Configured ? Results.Problem("No application ID. Set Wargaming:ApplicationId in appsettings.json or the WG_APP_ID environment variable.", statusCode: 400)
+    : refresh.Start() ? Results.Accepted("/api/status", refresh.Status)
+    : Results.Problem("A data update is already running.", statusCode: 409));
+
+app.MapGet("/api/state", (StateStore store) => Results.Ok(store.GetAll()));
+
+app.MapPut("/api/state/{key}", (string key, JsonObject body, StateStore store) =>
+{
+    try
+    {
+        store.Set(key, body["value"]?.DeepClone());
+        return Results.NoContent();
+    }
+    catch (ArgumentException ex)
+    {
+        return Results.Problem(ex.Message, statusCode: 400);
+    }
+});
+
+// Page files last, so /data and /api win. Test files aren't served.
+app.Use(async (ctx, next) =>
+{
+    if (ctx.Request.Path.StartsWithSegments("/test")) { ctx.Response.StatusCode = 404; return; }
+    await next();
+});
+app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = pageFiles });
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = pageFiles,
+    OnPrepareResponse = c => c.Context.Response.Headers.CacheControl = "no-cache",
+});
+
+app.Logger.LogInformation("WoT Companion serving {AppRoot}; data from {Source}", appRoot,
+    app.Services.GetRequiredService<RefreshService>().HasBundle ? settings.DataDir : "sample data");
+app.Run();
