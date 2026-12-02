@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WoT Companion</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap topbar">
+    <a class="brand" href="#">WoT Companion</a>
+    <nav aria-label="Sections">
+      <a href="#" data-nav="search">Search</a>
+      <a href="#tree" data-nav="tree">Tech trees</a>
+      <a href="#compare" data-nav="compare">Compare <span id="cmpCount"></span></a>
+      <a href="#spotting" data-nav="spotting">Spotting</a>
+    </nav>
+  </div>
+  <div class="wrap dataline"><span id="dataInfo">Loading tank data…</span><span id="stateInfo"></span></div>
+</header>
+<div id="banner"></div>
+<main id="view" tabindex="-1"><p class="band wrap muted">Loading…</p></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

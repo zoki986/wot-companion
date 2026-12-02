@@ -1,0 +1,82 @@
+/* VOICE: field manual: terse, exact, a tool used between battles.
+   IDEA: a commander's field book: range cards, line charts of the research tree, data plates.
+   PICTURE: the working thing itself: search list, tank data plate, tree, range card.
+   COLOUR and TYPE: olive drab and khaki paper, one signal-flare orange accent; Saira Condensed + Saira.
+   LAYOUT: olive top bar with nav and data line; content bands up to 1240px; stacks below 720px. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#e9e4d2,#141a12);--panel:light-dark(#f6f2e4,#1c2419);--ink:light-dark(#1d2416,#e6e2cf);
+ --mute:light-dark(#5a604b,#9aa088);--line:light-dark(#cfc8af,#323d2c);--olive:light-dark(#3d4a2a,#2b361f);
+ --olive-ink:#efeadb;--flare:light-dark(#c9411b,#ff6a3d);--safe:light-dark(#4f6b2e,#9cc266);--track:light-dark(#ddd6bf,#262f22);
+ --best:light-dark(#dfe9c8,#2f4220)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Saira,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed",Saira,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.5vw,48px)}h2{font-size:24px;margin:22px 0 10px}h3{font-size:19px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+.band{padding-block:clamp(18px,3vw,36px)}
+.muted{color:var(--mute)}.empty{color:var(--mute);padding:18px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:3px solid var(--flare);outline-offset:2px}
+
+.top{background:var(--olive);color:var(--olive-ink);position:sticky;top:0;z-index:10}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;padding-block:10px}
+.brand{font:700 24px "Saira Condensed",sans-serif;text-decoration:none;white-space:nowrap}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{text-decoration:none;padding:8px 12px;border-radius:6px;font-weight:600;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+nav a[aria-current=page]{background:var(--olive-ink);color:#1d2416}
+#cmpCount:not(:empty){background:var(--flare);color:#fff;border-radius:10px;font-size:12px;padding:0 7px}
+.dataline{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:#cfd3bb;padding-bottom:8px}
+#banner:not(:empty){background:var(--flare);color:#fff}
+#banner p{margin:0;padding-block:8px;font-weight:600;font-size:14px}
+
+button,.btn{font:600 15px Saira,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.mini{min-height:36px;padding:0 10px;font-size:13px}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select{font:16px Saira,sans-serif;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);max-width:100%}
+.check{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600}
+.check input{min-height:auto;width:18px;height:18px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px}
+.seg button{min-height:38px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.search-band{background:var(--panel);border-bottom:1px solid var(--line)}
+.bigsearch{width:100%;font-size:22px;min-height:58px;padding:10px 16px;background:var(--bg)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+.tanklist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.tankrow{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.tankrow[aria-selected=true]{background:var(--track)}
+.tanklink{flex:1;display:grid;grid-template-columns:64px 34px minmax(0,1fr) auto;grid-template-areas:"ico tier name played" "ico tier meta head";gap:0 12px;align-items:center;padding:8px 4px;text-decoration:none}
+.tanklink:hover .tname{text-decoration:underline}
+.ico{grid-area:ico;width:60px;height:30px;object-fit:contain}
+.ico-none{display:inline-flex;align-items:center;justify-content:center;font:700 13px "Saira Condensed",sans-serif;color:var(--mute);border:1px dashed var(--line);border-radius:4px}
+.tier{grid-area:tier;font:700 20px "Saira Condensed",sans-serif;color:var(--mute);text-align:center}
+.tname{grid-area:name;font-weight:600}.tmeta{grid-area:meta;font-size:13px;color:var(--mute)}
+.thead{grid-area:head;font-size:13px;color:var(--mute);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.played{grid-area:played;font-size:12px;font-weight:600;color:var(--safe);text-align:right;white-space:nowrap}
+.prem{font-size:11px;font-weight:600;color:#fff;background:#b08a2e;border-radius:4px;padding:1px 6px;vertical-align:middle}
+.rowacts{display:flex;gap:6px;padding-right:4px}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(14px,2vw,22px)}
+.errorbox{border-color:var(--flare)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font:600 13px Saira,sans-serif;color:var(--mute)}
+td.best{background:var(--best);font-weight:700}
+.scroll{overflow-x:auto}
+
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100vw - 32px)}
+#toast.show{opacity:1}
+
+@media(max-width:720px){
+  .top{position:static}
+  .tankrow{flex-wrap:wrap}.tanklink{flex:1 1 100%}
+  .tanklink{grid-template-columns:64px 28px minmax(0,1fr);grid-template-areas:"ico tier name" "ico tier meta" "ico tier head" "ico tier played"}
+  .thead,.played{text-align:left}
+  .rowacts{padding:0 0 8px 76px}
+}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
