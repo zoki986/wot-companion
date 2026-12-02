@@ -15,7 +15,7 @@ export const CLASSES = { lightTank: 'LT', mediumTank: 'MT', heavyTank: 'HT', 'AT
 export const CLASS_NAMES = { lightTank: 'Light tank', mediumTank: 'Medium tank', heavyTank: 'Heavy tank', 'AT-SPG': 'Tank destroyer', SPG: 'SPG' };
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-export const roman = n => ROMAN[n] ?? String(n);
+export const roman = n => (n == null ? '–' : ROMAN[n] ?? String(n));
 
 export const MASTERY = ['', 'Class III', 'Class II', 'Class I', 'Ace Tanker'];
 

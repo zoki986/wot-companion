@@ -69,11 +69,29 @@ th{font:600 13px Saira,sans-serif;color:var(--mute)}
 td.best{background:var(--best);font-weight:700}
 .scroll{overflow-x:auto}
 
+/* tank page: a data plate */
+.plate{background:var(--panel);border-bottom:1px solid var(--line)}
+.plate-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:18px 32px;align-items:end}
+.plate-id{display:flex;gap:18px;align-items:center}
+.plate-kicker{margin:0 0 4px;font-weight:600}.plate-price{margin:6px 0 0;font-weight:600}
+.ico.big{width:120px;height:60px}.ico-none.ico.big{font-size:20px}
+.plate-side{display:grid;gap:10px;justify-items:start}
+.record{margin:0;font-size:15px}.record b{font-family:"Saira Condensed",sans-serif;font-size:20px}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.small{font-size:14px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:10px}
+.stat-grid h2,.spaced h2{margin:0 0 8px}
+.spaced{margin-top:16px}
+.line-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.line ul{list-style:none;margin:6px 0 0;padding:0}.line li{padding:6px 0;border-bottom:1px solid var(--line)}
+tr.subhead th{text-align:left;padding-top:14px;color:var(--ink);font-size:14px}
+
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100vw - 32px)}
 #toast.show{opacity:1}
 
 @media(max-width:720px){
   .top{position:static}
+  .plate-grid{grid-template-columns:minmax(0,1fr)}
   .tankrow{flex-wrap:wrap}.tanklink{flex:1 1 100%}
   .tanklink{grid-template-columns:64px 28px minmax(0,1fr);grid-template-areas:"ico tier name" "ico tier meta" "ico tier head" "ico tier played"}
   .thead,.played{text-align:left}
