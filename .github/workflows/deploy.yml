@@ -21,10 +21,10 @@ jobs:
           node-version: '22'
       - name: Tests
         run: |
-          dotnet run -c Release --project tests/WotSpotting.Tests
+          dotnet run -c Release --project tests/WotCompanion.Tests
           npm test
       - name: Publish
-        run: dotnet publish src/WotSpotting.Web -c Release -o publish
+        run: dotnet publish src/WotCompanion.Web -c Release -o publish
       - name: Deploy
         uses: azure/webapps-deploy@v3
         with:

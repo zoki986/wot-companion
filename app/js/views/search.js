@@ -1,4 +1,5 @@
 import { fold } from '../lib/text.js';
+import { tankMatcher } from '../lib/tank-filter.js';
 import { tankRow, el, bindTankActions } from '../ui.js';
 
 const MAX_RESULTS = 50;
@@ -8,23 +9,16 @@ const MAX_RESULTS = 50;
  * @returns matching index tanks, tier desc then name; [] when there's no query and no filter.
  */
 export function searchTanks(query, filters, tanks, playedIds) {
-  const q = fold(query);
   const f = filters ?? {};
-  const active = q || f.tier || f.nation || f.type || f.premium || f.playedOnly;
+  const active = fold(query) || f.tier || f.nation || f.type || f.premium || f.playedOnly;
   if (!active) return [];
   return tanks
-    .filter(t => !q || fold(t.name).includes(q) || fold(t.shortName).includes(q))
-    .filter(t => !f.tier || t.tier === Number(f.tier))
-    .filter(t => !f.nation || t.nation === f.nation)
-    .filter(t => !f.type || t.type === f.type)
-    .filter(t => f.premium !== 'only' || t.isPremium)
-    .filter(t => f.premium !== 'none' || !t.isPremium)
-    .filter(t => !f.playedOnly || playedIds.has(t.id))
+    .filter(tankMatcher(query, f, playedIds))
     .sort((a, b) => b.tier - a.tier || a.name.localeCompare(b.name))
     .slice(0, MAX_RESULTS);
 }
 
-const TYPES = [['lightTank', 'Light tanks'], ['mediumTank', 'Medium tanks'], ['heavyTank', 'Heavy tanks'], ['AT-SPG', 'Tank destroyers'], ['SPG', 'SPGs']];
+export const TYPES = [['lightTank', 'Light tanks'], ['mediumTank', 'Medium tanks'], ['heavyTank', 'Heavy tanks'], ['AT-SPG', 'Tank destroyers'], ['SPG', 'SPGs']];
 
 export function renderSearch(root, ctx) {
   const { core, state } = ctx;

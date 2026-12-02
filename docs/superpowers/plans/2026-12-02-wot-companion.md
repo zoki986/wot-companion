@@ -4,7 +4,7 @@
 
 **Goal:** A claude.ai artifact app (search, tank page, tech tree, compare, spotting) fed by a JSON data bundle that the .NET `wot-export bundle` command builds from the Wargaming EU API, including the owner's played tanks.
 
-**Architecture:** `WotSpotting.Core` gains API methods, a top-configuration selector and a `BundleBuilder` that writes `data/*.json`. The CLI exposes `bundle`. The front end is static files under `app/` (ES modules, no build step) published with `publish_files`; pure logic lives in `app/js/lib/` and is tested with `node --test`. Personal state uses the artifact `db` capability with a `localStorage` fallback.
+**Architecture:** `WotCompanion.Core` gains API methods, a top-configuration selector and a `BundleBuilder` that writes `data/*.json`. The CLI exposes `bundle`. The front end is static files under `app/` (ES modules, no build step) published with `publish_files`; pure logic lives in `app/js/lib/` and is tested with `node --test`. Personal state uses the artifact `db` capability with a `localStorage` fallback.
 
 **Tech Stack:** .NET 8 (no NuGet packages; nuget.org is unreachable from the build sandbox), System.Text.Json; vanilla JS ES modules; Node 22 built-in test runner.
 
@@ -22,7 +22,7 @@
 - Layout must work at 360 px, 720 px, 1280 px; light and dark (`data-theme` on root, `light-dark()` colours); no page-level horizontal scroll.
 - Spotting maths: `Spot = VR − (Camo/100 × CVSmove + Bush × CVSbush) × Retention × (VR − 50)`, clamped 50–445; CVSbush 1/0.85/0.8, CVSmove 1/0.9/0.875; consistent 0.875 for CVS 20 % moving (workbook H18 bug kept out).
 - Compare holds at most 4 tanks. Top config rule: highest-tier module of each type; among top-tier guns the highest `damage[0] × penetration[0]` of `ammo[0]`.
-- .NET tests: a package-free console test project (`tests/WotSpotting.Tests`, `dotnet run`), since xUnit can't be restored here.
+- .NET tests: a package-free console test project (`tests/WotCompanion.Tests`, `dotnet run`), since xUnit can't be restored here.
 
 ## Review Focus
 
@@ -37,7 +37,7 @@
 ## File Structure
 
 ```
-src/WotSpotting.Core/
+src/WotCompanion.Core/
   WgApiClient.cs            (modify) handler injection, disk cache, new endpoints
   ApiModels.cs              (create) DTOs moved out of WgApiClient.cs + new ones
   TopConfigSelector.cs      (create) picks top module set + gun candidates
@@ -45,9 +45,9 @@ src/WotSpotting.Core/
   Bundle/BundleBuilder.cs   (create) API → bundle objects, validation
   Bundle/BundleWriter.cs    (create) objects → files
   VehicleCatalog.cs         (delete) superseded by BundleBuilder
-src/WotSpotting.Cli/Program.cs      (modify) add `bundle` command, keep `csv`
-src/WotSpotting.Web/                (delete) retired per spec
-tests/WotSpotting.Tests/            (create) console test harness + fixtures
+src/WotCompanion.Cli/Program.cs      (modify) add `bundle` command, keep `csv`
+src/WotCompanion.Web/                (delete) retired per spec
+tests/WotCompanion.Tests/            (create) console test harness + fixtures
   Fixtures/*.json                   canned API responses (2 nations, 8 tanks)
 tools/mock_api.py                   (create) serves Fixtures over HTTP for manual runs
 app/                                 artifact root (published as-is)
@@ -64,8 +64,8 @@ app/test/*.test.js                   node --test
 ### Task 1: Repo, test harness, retire the local web app
 
 **Files:**
-- Create: `tests/WotSpotting.Tests/WotSpotting.Tests.csproj`, `tests/WotSpotting.Tests/Program.cs`, `tests/WotSpotting.Tests/TestKit.cs`, `nuget.config`
-- Delete: `src/WotSpotting.Web/` (remove from `WotSpotting.sln`)
+- Create: `tests/WotCompanion.Tests/WotCompanion.Tests.csproj`, `tests/WotCompanion.Tests/Program.cs`, `tests/WotCompanion.Tests/TestKit.cs`, `nuget.config`
+- Delete: `src/WotCompanion.Web/` (remove from `WotCompanion.sln`)
 
 **Interfaces:**
 - Produces: `TestKit.Test(string name, Func<Task> body)`, `TestKit.Equal<T>(T expected, T actual)`, `TestKit.True(bool, string)`, `TestKit.Throws<TEx>(Func<Task>)`; `Program` runs all registered tests, prints `PASS/FAIL name`, exits 1 on any failure. `FakeHandler : HttpMessageHandler` mapping URL path → fixture file name, recording requests.
@@ -73,15 +73,15 @@ app/test/*.test.js                   node --test
 - [ ] **Step 1:** `git init`, commit current tree as baseline (`chore: baseline`).
 - [ ] **Step 2:** Add `nuget.config` with `<clear/>` package sources (restore works offline; no packages used).
 - [ ] **Step 3:** Create the test project (references Core), `TestKit`, `FakeHandler`, and one smoke test `TestKit_Equal_Fails_On_Mismatch`.
-- [ ] **Step 4:** Run `dotnet run --project tests/WotSpotting.Tests` → `1 passed, 0 failed`.
-- [ ] **Step 5:** Delete `src/WotSpotting.Web`, `dotnet sln remove`, `dotnet build` → succeeds.
+- [ ] **Step 4:** Run `dotnet run --project tests/WotCompanion.Tests` → `1 passed, 0 failed`.
+- [ ] **Step 5:** Delete `src/WotCompanion.Web`, `dotnet sln remove`, `dotnet build` → succeeds.
 - [ ] **Step 6:** Commit `chore: test harness, retire local web app`.
 
 ### Task 2: API client — handler injection, disk cache, new endpoints
 
 **Files:**
-- Modify: `src/WotSpotting.Core/WgApiClient.cs`
-- Create: `src/WotSpotting.Core/ApiModels.cs`, `tests/WotSpotting.Tests/Fixtures/` (vehicles p1/p2, modules, vehicleprofile ×N, account_list, account_tanks, account_list_empty), `tests/WotSpotting.Tests/ApiClientTests.cs`
+- Modify: `src/WotCompanion.Core/WgApiClient.cs`
+- Create: `src/WotCompanion.Core/ApiModels.cs`, `tests/WotCompanion.Tests/Fixtures/` (vehicles p1/p2, modules, vehicleprofile ×N, account_list, account_tanks, account_list_empty), `tests/WotCompanion.Tests/ApiClientTests.cs`
 
 **Interfaces:**
 - Produces:
@@ -111,7 +111,7 @@ app/test/*.test.js                   node --test
 ### Task 3: Top configuration selector
 
 **Files:**
-- Create: `src/WotSpotting.Core/TopConfigSelector.cs`, `tests/WotSpotting.Tests/TopConfigSelectorTests.cs`
+- Create: `src/WotCompanion.Core/TopConfigSelector.cs`, `tests/WotCompanion.Tests/TopConfigSelectorTests.cs`
 
 **Interfaces:**
 - Consumes: `ModuleNode`, `ModuleSet` (Task 2).
@@ -129,8 +129,8 @@ app/test/*.test.js                   node --test
 ### Task 4: Bundle builder, writer and validation
 
 **Files:**
-- Create: `src/WotSpotting.Core/Bundle/BundleModels.cs`, `BundleBuilder.cs`, `BundleWriter.cs`, `tests/WotSpotting.Tests/BundleTests.cs`
-- Delete: `src/WotSpotting.Core/VehicleCatalog.cs` (update CLI `csv` command to build rows from `BundleBuilder` output)
+- Create: `src/WotCompanion.Core/Bundle/BundleModels.cs`, `BundleBuilder.cs`, `BundleWriter.cs`, `tests/WotCompanion.Tests/BundleTests.cs`
+- Delete: `src/WotCompanion.Core/VehicleCatalog.cs` (update CLI `csv` command to build rows from `BundleBuilder` output)
 
 **Interfaces:**
 - Consumes: Tasks 2–3.
@@ -158,7 +158,7 @@ app/test/*.test.js                   node --test
 ### Task 5: CLI `bundle` command, mock API, sample bundle
 
 **Files:**
-- Modify: `src/WotSpotting.Cli/Program.cs`
+- Modify: `src/WotCompanion.Cli/Program.cs`
 - Create: `tools/mock_api.py`, `app/data/` (sample bundle generated from fixtures), `README.md` (rewrite)
 
 **Interfaces:**
@@ -295,7 +295,7 @@ app/test/*.test.js                   node --test
 
 **Files:** none new (publishes `app/`).
 
-- [ ] **Step 1:** `node --test app/test` and `dotnet run --project tests/WotSpotting.Tests` → all pass.
+- [ ] **Step 1:** `node --test app/test` and `dotnet run --project tests/WotCompanion.Tests` → all pass.
 - [ ] **Step 2:** Publish `app/` with `publish_files` (title "WoT Companion", icon "tank"); then `declare_capabilities` `{db:{}, user:{}}`.
 - [ ] **Step 3:** Open the artifact; check search, tank, tree, compare, spotting; confirm the sample-data banner (manifest from fixtures says `sample: true` → page shows "Sample data — run wot-export bundle").
 - [ ] **Step 4:** Commit `chore: publish v1 with sample data`; hand the owner the run command for real data.

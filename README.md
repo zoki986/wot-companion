@@ -1,16 +1,16 @@
 # WoT Companion
 
-Personal World of Tanks companion (Wargaming **EU**): search, tank stats (stock and top),
+Personal World of Tanks companion (Wargaming **EU**): search, a sortable all-tanks table, tank stats (stock and top),
 tech trees, compare, and the spotting calculator. An ASP.NET Core host serves the page,
 pulls tank data from the Wargaming API and keeps your lists.
 
 Design: `docs/superpowers/specs/2026-12-02-wot-companion-design.md`
 
 ```
-src/WotSpotting.Core   API client, top-configuration selector, bundle builder/writer
-src/WotSpotting.Web    ASP.NET Core host: serves the app, updates data, stores your lists
-src/WotSpotting.Cli    wot-export: `bundle` (data files) and `csv` (spreadsheet export)
-tests/WotSpotting.Tests  package-free test runner + canned API fixtures
+src/WotCompanion.Core   API client, top-configuration selector, bundle builder/writer
+src/WotCompanion.Web    ASP.NET Core host: serves the app, updates data, stores your lists
+src/WotCompanion.Cli    wot-export: `bundle` (data files) and `csv` (spreadsheet export)
+tests/WotCompanion.Tests  package-free test runner + canned API fixtures
 app/                   the page: index.html, js/, app.css, data/ (sample bundle)
 tools/                 make_fixtures.py, mock_api.py
 ```
@@ -18,7 +18,7 @@ tools/                 make_fixtures.py, mock_api.py
 ## Run it
 
 ```bash
-cd src/WotSpotting.Web
+cd src/WotCompanion.Web
 export WG_APP_ID=YOUR_APP_ID        # PowerShell: $env:WG_APP_ID="YOUR_APP_ID"
 dotnet run
 ```
@@ -36,7 +36,7 @@ Settings (`appsettings.json`, section `Wargaming`): `ApplicationId`, `Region` (e
 
 ### Public site, optional sign-in
 
-Anyone can use search, tank pages, tech trees, compare and the spotting calculator; their lists
+Anyone can use search, the all-tanks table, tank pages, tech trees, compare and the spotting calculator; their lists
 stay in their own browser. Signing in with an account listed in `Access:AllowedUsers` (the owner)
 adds the **Update data** button, keeps lists on the host (`App_Data/state.json`) for every device,
 and shows the played-tanks data, which is hidden from everyone else.
@@ -69,15 +69,15 @@ and can be served by anything (it ran as a claude.ai artifact first).
 ## Development without an app ID
 
 ```bash
-python3 tools/mock_api.py tests/WotSpotting.Tests/Fixtures 8765 &
-cd src/WotSpotting.Web
+python3 tools/mock_api.py tests/WotCompanion.Tests/Fixtures 8765 &
+cd src/WotCompanion.Web
 WG_APP_ID=x Wargaming__BaseUrl=http://127.0.0.1:8765 dotnet run
 ```
 
 ## Tests
 
 ```bash
-dotnet run --project tests/WotSpotting.Tests   # .NET (no NuGet packages needed)
+dotnet run --project tests/WotCompanion.Tests   # .NET (no NuGet packages needed)
 npm test                                      # front-end logic (node --test)
 ```
 

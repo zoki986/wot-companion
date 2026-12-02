@@ -33,6 +33,7 @@ test('router parses the five routes and falls back to search', () => {
   assert.deepEqual(parseHash('#tree-ussr'), { view: 'tree', arg: 'ussr' });
   assert.deepEqual(parseHash('#compare'), { view: 'compare', arg: null });
   assert.deepEqual(parseHash('#spotting'), { view: 'spotting', arg: null });
+  assert.deepEqual(parseHash('#list'), { view: 'list', arg: null });
   assert.deepEqual(parseHash('#nonsense'), { view: 'search', arg: null });
   assert.deepEqual(parseHash('#tank-abc'), { view: 'search', arg: null });
 });

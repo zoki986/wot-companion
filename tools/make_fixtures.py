@@ -7,7 +7,7 @@ Usage: make_fixtures.py <out_dir>
 """
 import base64, json, os, sys
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else "tests/WotSpotting.Tests/Fixtures"
+OUT = sys.argv[1] if len(sys.argv) > 1 else "tests/WotCompanion.Tests/Fixtures"
 os.makedirs(OUT, exist_ok=True)
 
 ACCOUNT_ID = 500123456

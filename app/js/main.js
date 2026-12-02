@@ -52,6 +52,7 @@ import { sessionView, signInUrl, signOutUrl } from './session.js';
 
   const views = {
     search: () => import('./views/search.js').then(m => m.renderSearch),
+    list: () => import('./views/list.js').then(m => m.renderList),
     tank: () => import('./views/tank.js').then(m => m.renderTank),
     tree: () => import('./views/tree.js').then(m => m.renderTree),
     compare: () => import('./views/compare.js').then(m => m.renderCompare),

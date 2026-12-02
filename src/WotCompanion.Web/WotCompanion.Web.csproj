@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>WotCompanion.Web</RootNamespace>
+  </PropertyGroup>
+
+  <!-- The page lives in /app at the repo root; publish copies it into wwwroot. -->
+  <ItemGroup>
+    <Content Include="..\..\app\**\*" Exclude="..\..\app\test\**" LinkBase="wwwroot" CopyToPublishDirectory="PreserveNewest" CopyToOutputDirectory="Never" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WotCompanion.Core\WotCompanion.Core.csproj" />
+  </ItemGroup>
+
+</Project>
