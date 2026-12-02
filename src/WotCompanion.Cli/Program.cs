@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json.Nodes;
-using WotSpotting.Core;
-using WotSpotting.Core.Bundling;
+using WotCompanion.Core;
+using WotCompanion.Core.Bundling;
 
 // wot-export bundle --app-id <id> [--account <nickname>] [--out ./bundle] [--cache ./.wgcache] [--no-icons] [--base-url <url>] [--sample]
 // wot-export csv    --app-id <id> [--region eu|na|asia] [--out vehicles.csv] [--top-turret] [--tier n] [--delimiter ";"] [--language en] [--base-url <url>]

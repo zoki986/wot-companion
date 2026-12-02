@@ -5,15 +5,15 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{C4405EBE-B6C2-4068-B60D-9736B04F8886}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WotSpotting.Cli", "src\WotSpotting.Cli\WotSpotting.Cli.csproj", "{4CEC1ED4-E6A6-48E6-94D9-FAD21B5547AF}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WotCompanion.Cli", "src\WotCompanion.Cli\WotCompanion.Cli.csproj", "{4CEC1ED4-E6A6-48E6-94D9-FAD21B5547AF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WotSpotting.Core", "src\WotSpotting.Core\WotSpotting.Core.csproj", "{981F777C-8AEC-44B3-A70F-5BA4EDD4ACE7}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WotCompanion.Core", "src\WotCompanion.Core\WotCompanion.Core.csproj", "{981F777C-8AEC-44B3-A70F-5BA4EDD4ACE7}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{6A357E2B-CF8B-4DA8-99C8-4AAAC22A9552}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WotSpotting.Tests", "tests\WotSpotting.Tests\WotSpotting.Tests.csproj", "{17C20463-A34B-49A0-8DD0-70593AB4EB82}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WotCompanion.Tests", "tests\WotCompanion.Tests\WotCompanion.Tests.csproj", "{17C20463-A34B-49A0-8DD0-70593AB4EB82}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WotSpotting.Web", "src\WotSpotting.Web\WotSpotting.Web.csproj", "{C70BE0AB-A1C0-492E-A227-6A042C5111DA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WotCompanion.Web", "src\WotCompanion.Web\WotCompanion.Web.csproj", "{C70BE0AB-A1C0-492E-A227-6A042C5111DA}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

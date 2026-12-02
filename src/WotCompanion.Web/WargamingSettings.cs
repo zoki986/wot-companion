@@ -1,4 +1,4 @@
-namespace WotSpotting.Web;
+namespace WotCompanion.Web;
 
 /// <summary>"Wargaming" section of appsettings.json. WG_APP_ID overrides ApplicationId.</summary>
 public sealed class WargamingSettings

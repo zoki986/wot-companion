@@ -18,6 +18,6 @@ jobs:
       - name: Build
         run: dotnet build -c Release
       - name: .NET tests
-        run: dotnet run -c Release --project tests/WotSpotting.Tests
+        run: dotnet run -c Release --project tests/WotCompanion.Tests
       - name: Front-end tests
         run: npm test

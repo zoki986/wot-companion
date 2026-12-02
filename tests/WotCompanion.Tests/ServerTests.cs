@@ -1,10 +1,10 @@
 using System.Text.Json.Nodes;
-using WotSpotting.Core;
-using WotSpotting.Web;
-using static WotSpotting.Tests.ApiFixtures;
-using static WotSpotting.Tests.TestKit;
+using WotCompanion.Core;
+using WotCompanion.Web;
+using static WotCompanion.Tests.ApiFixtures;
+using static WotCompanion.Tests.TestKit;
 
-namespace WotSpotting.Tests;
+namespace WotCompanion.Tests;
 
 public static class ServerTests
 {

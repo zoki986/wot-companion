@@ -9,8 +9,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\WotSpotting.Core\WotSpotting.Core.csproj" />
-    <ProjectReference Include="..\..\src\WotSpotting.Web\WotSpotting.Web.csproj" />
+    <ProjectReference Include="..\..\src\WotCompanion.Core\WotCompanion.Core.csproj" />
+    <ProjectReference Include="..\..\src\WotCompanion.Web\WotCompanion.Web.csproj" />
   </ItemGroup>
 
   <ItemGroup>

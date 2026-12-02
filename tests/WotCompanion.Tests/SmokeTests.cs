@@ -1,4 +1,4 @@
-namespace WotSpotting.Tests;
+namespace WotCompanion.Tests;
 
 public static class SmokeTests
 {

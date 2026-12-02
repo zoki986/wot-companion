@@ -1,4 +1,4 @@
-namespace WotSpotting.Tests;
+namespace WotCompanion.Tests;
 
 /// <summary>Ids from tools/make_fixtures.py and a handler wired to all canned responses.</summary>
 public static class ApiFixtures

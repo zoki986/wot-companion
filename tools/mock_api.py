@@ -2,13 +2,13 @@
 """Serve the test fixtures as a fake Wargaming API, for running wot-export locally without an app id.
 
 Usage: mock_api.py [fixtures_dir] [port]
-Routes mirror tests/WotSpotting.Tests/ApiFixtures.cs. Icon URLs in responses are rewritten to this server.
+Routes mirror tests/WotCompanion.Tests/ApiFixtures.cs. Icon URLs in responses are rewritten to this server.
 """
 import json, os, sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlparse
 
-FIX = sys.argv[1] if len(sys.argv) > 1 else "tests/WotSpotting.Tests/Fixtures"
+FIX = sys.argv[1] if len(sys.argv) > 1 else "tests/WotCompanion.Tests/Fixtures"
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 8765
 REAL = "https://api.worldoftanks.eu"
 

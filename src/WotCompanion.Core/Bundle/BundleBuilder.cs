@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace WotSpotting.Core.Bundling;
+namespace WotCompanion.Core.Bundling;
 
 /// <summary>Builds the data bundle from the Wargaming API.</summary>
 public sealed class BundleBuilder(WgApiClient api, BundleOptions options)

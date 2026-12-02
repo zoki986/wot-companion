@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace WotSpotting.Core;
+namespace WotCompanion.Core;
 
 /// <summary>Chooses a tank's top (fully researched) configuration from its modules tree.</summary>
 public static class TopConfigSelector

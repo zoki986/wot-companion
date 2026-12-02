@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
-namespace WotSpotting.Core;
+namespace WotCompanion.Core;
 
 /// <summary>
 /// Client for the Wargaming.net Public API (World of Tanks).

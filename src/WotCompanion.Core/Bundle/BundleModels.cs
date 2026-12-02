@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace WotSpotting.Core.Bundling;
+namespace WotCompanion.Core.Bundling;
 
 // The JSON contract between the data tool and the artifact app. Serialized camelCase;
 // profile objects are the API's raw snake_case JSON. Every document has SchemaVersion = 1.

@@ -1,7 +1,7 @@
-using WotSpotting.Web;
-using static WotSpotting.Tests.TestKit;
+using WotCompanion.Web;
+using static WotCompanion.Tests.TestKit;
 
-namespace WotSpotting.Tests;
+namespace WotCompanion.Tests;
 
 public static class AzureTests
 {

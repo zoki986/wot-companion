@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.FileProviders;
-using WotSpotting.Web;
+using WotCompanion.Web;
 
 var builder = WebApplication.CreateBuilder(args);
 

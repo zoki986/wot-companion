@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Text;
 
-namespace WotSpotting.Tests;
+namespace WotCompanion.Tests;
 
 public sealed class TestFailure(string message) : Exception(message);
 

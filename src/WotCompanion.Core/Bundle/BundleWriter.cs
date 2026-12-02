@@ -1,7 +1,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 
-namespace WotSpotting.Core.Bundling;
+namespace WotCompanion.Core.Bundling;
 
 public static class BundleValidator
 {

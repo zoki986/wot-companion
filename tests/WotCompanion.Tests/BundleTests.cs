@@ -1,11 +1,11 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using WotSpotting.Core;
-using WotSpotting.Core.Bundling;
-using static WotSpotting.Tests.ApiFixtures;
-using static WotSpotting.Tests.TestKit;
+using WotCompanion.Core;
+using WotCompanion.Core.Bundling;
+using static WotCompanion.Tests.ApiFixtures;
+using static WotCompanion.Tests.TestKit;
 
-namespace WotSpotting.Tests;
+namespace WotCompanion.Tests;
 
 public static class BundleTests
 {

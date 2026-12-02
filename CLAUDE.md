@@ -6,10 +6,10 @@ configuration), tech trees, compare, spotting calculator. Public site; the owner
 ## Layout
 
 ```
-src/WotSpotting.Core    Wargaming API client, top-configuration selector, data bundle builder/writer
-src/WotSpotting.Web     ASP.NET Core host: serves app/, /data, /api (refresh, state, me, status)
-src/WotSpotting.Cli     wot-export: `bundle` (data files) and `csv`
-tests/WotSpotting.Tests package-free console test runner (TestKit) + canned API fixtures
+src/WotCompanion.Core    Wargaming API client, top-configuration selector, data bundle builder/writer
+src/WotCompanion.Web     ASP.NET Core host: serves app/, /data, /api (refresh, state, me, status)
+src/WotCompanion.Cli     wot-export: `bundle` (data files) and `csv`
+tests/WotCompanion.Tests package-free console test runner (TestKit) + canned API fixtures
 app/                    the page: plain ES modules, no build step; app/data = sample bundle
 app/test/               node --test suites for app/js
 tools/                  make_fixtures.py (writes tests/.../Fixtures), mock_api.py (serves them)
@@ -20,16 +20,16 @@ docs/superpowers/       original design spec and implementation plan
 
 ```bash
 dotnet build
-dotnet run --project tests/WotSpotting.Tests          # .NET tests; optional name filter as first arg
+dotnet run --project tests/WotCompanion.Tests          # .NET tests; optional name filter as first arg
 npm test                                              # front-end tests (Node 22+)
 
 # run the host against the fake API (no Wargaming app id needed)
-python3 tools/mock_api.py tests/WotSpotting.Tests/Fixtures 8765 &
-cd src/WotSpotting.Web && WG_APP_ID=x Wargaming__BaseUrl=http://127.0.0.1:8765 dotnet run   # http://localhost:5080
+python3 tools/mock_api.py tests/WotCompanion.Tests/Fixtures 8765 &
+cd src/WotCompanion.Web && WG_APP_ID=x Wargaming__BaseUrl=http://127.0.0.1:8765 dotnet run   # http://localhost:5080
 
 # regenerate fixtures, then the sample bundle the JS tests read
 python3 tools/make_fixtures.py
-dotnet run --project src/WotSpotting.Cli -- bundle --app-id x --base-url http://127.0.0.1:8765 --account sample_player --sample --out app/data
+dotnet run --project src/WotCompanion.Cli -- bundle --app-id x --base-url http://127.0.0.1:8765 --account sample_player --sample --out app/data
 ```
 
 CI (`.github/workflows/ci.yml`) runs both suites on every push and PR. `deploy.yml` deploys `main`
@@ -42,7 +42,7 @@ to Azure App Service when the repo variable `AZURE_WEBAPP_NAME` and the secret
   in code, fixtures, docs or commit messages. The owner's account comes from settings only
   (`WG_ACCOUNT` / `Wargaming:Account`, `Access:AllowedUsers`). Fixtures use `sample_player`.
 - **Tests first.** Every behaviour change gets a failing test before the code. .NET tests register in
-  `tests/WotSpotting.Tests/Program.cs`; JS tests are `app/test/*.test.js`.
+  `tests/WotCompanion.Tests/Program.cs`; JS tests are `app/test/*.test.js`.
 - **Target .NET 10 (LTS).** No NuGet packages: `nuget.config` clears package sources on purpose.
   Adding a package means changing that file deliberately.
 - **Front end:** vanilla ES modules, no bundler, no external scripts. Values from data are text, never

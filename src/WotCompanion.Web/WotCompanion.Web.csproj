@@ -4,7 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <RootNamespace>WotSpotting.Web</RootNamespace>
+    <RootNamespace>WotCompanion.Web</RootNamespace>
   </PropertyGroup>
 
   <!-- The page lives in /app at the repo root; publish copies it into wwwroot. -->
@@ -13,7 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\WotSpotting.Core\WotSpotting.Core.csproj" />
+    <ProjectReference Include="..\WotCompanion.Core\WotCompanion.Core.csproj" />
   </ItemGroup>
 
 </Project>

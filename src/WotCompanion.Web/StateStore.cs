@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
-namespace WotSpotting.Web;
+namespace WotCompanion.Web;
 
 /// <summary>
 /// Personal state as one JSON file: key → value. One user, small data (a few KB),

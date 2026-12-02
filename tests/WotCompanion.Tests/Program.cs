@@ -1,4 +1,4 @@
-using WotSpotting.Tests;
+using WotCompanion.Tests;
 
 SmokeTests.Register();
 ApiClientTests.Register();

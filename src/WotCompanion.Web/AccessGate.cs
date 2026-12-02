@@ -1,4 +1,4 @@
-namespace WotSpotting.Web;
+namespace WotCompanion.Web;
 
 /// <param name="SignedIn">Signed in through App Service authentication.</param>
 /// <param name="IsOwner">May update data, keep lists on the server and see the played-tanks data.</param>

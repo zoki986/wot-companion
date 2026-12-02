@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
-namespace WotSpotting.Core;
+namespace WotCompanion.Core;
 
 public sealed class WgApiException(string message) : Exception(message);
 

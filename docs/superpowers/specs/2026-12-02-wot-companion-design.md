@@ -63,11 +63,11 @@ Calculator V5) becomes one feature among four.
 - **Data collection** runs on the owner's PCs, not in Claude's cloud sandbox (the sandbox's network
   allowlist blocks `api.worldoftanks.eu`). Phase 2 additionally needs the gaming PC.
 - **API limits:** Standalone application, 10 requests/s per IP (current client throttles to 8/s).
-- **Existing code** (WotSpotting solution, .NET 8):
-  - `WotSpotting.Core`: `WgApiClient` (throttling, paging, retry on `REQUEST_LIMIT_EXCEEDED`),
+- **Existing code** (WotCompanion solution, .NET 8):
+  - `WotCompanion.Core`: `WgApiClient` (throttling, paging, retry on `REQUEST_LIMIT_EXCEEDED`),
     `VehicleCatalog` — kept and extended.
-  - `WotSpotting.Cli` (`wot-export`) — becomes the data tool.
-  - `WotSpotting.Web` (local ASP.NET app) — **retired**; its calculator page is the starting point
+  - `WotCompanion.Cli` (`wot-export`) — becomes the data tool.
+  - `WotCompanion.Web` (local ASP.NET app) — **retired**; its calculator page is the starting point
     for the spotting view in the artifact.
 - The Excel workbook's formula for "moving, CVS 20%, fired in bush" has a bug (mixed factors in
   cell H18); the app keeps the consistent 0.875 factor, as already documented.
@@ -226,7 +226,7 @@ so in one line.
   packages (`res/packages/*.pkg`, zip archives) under `scripts/item_defs/vehicles/<nation>/`,
   stored as BigWorld **packed XML** (binary; open-source decoders exist, e.g. wg-toolkit (Rust)
   and WotDataLib (C#) as references).
-- New `WotSpotting.GameData` library: package reader → packed-XML decoder → vehicle mapper,
+- New `WotCompanion.GameData` library: package reader → packed-XML decoder → vehicle mapper,
   matched to API tanks by tag (`tag` field in the API).
 - Merged into `extra` in nation files; `manifest.sources.gameFiles` carries the client version.
 - Exact file paths and field names are confirmed against the installed client at the start

@@ -1,7 +1,7 @@
-using WotSpotting.Core;
-using WotSpotting.Core.Bundling;
+using WotCompanion.Core;
+using WotCompanion.Core.Bundling;
 
-namespace WotSpotting.Web;
+namespace WotCompanion.Web;
 
 public sealed record RefreshStatus(bool Running, DateTime? StartedUtc, DateTime? FinishedUtc, string? Message,
     string? Error, int? TankCount, IReadOnlyList<string> Problems);
