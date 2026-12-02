@@ -12,7 +12,7 @@ Azure portal → **Create a resource** → **Web App**.
 | Resource group | Create new: `wot-companion` |
 | Name | Something unique, e.g. `wotc-yourname` |
 | Publish | Code |
-| Runtime stack | .NET 8 (LTS) |
+| Runtime stack | **.NET 10 (LTS)** |
 | Operating system | **Windows** |
 | Region | West Europe (or North Europe) |
 | Pricing plan | Create new → **Explore pricing plans** → **Free F1** |
