@@ -29,21 +29,21 @@ builder.Services.AddSingleton(sp => new RefreshService(settings, null, sp.GetReq
 
 var app = builder.Build();
 
-// Only listed accounts (when Access:AllowedUsers is set; needs App Service sign-in).
-app.Use(async (ctx, next) =>
-{
-    var result = gate.Check(ctx.Request.Headers["X-MS-CLIENT-PRINCIPAL-NAME"].FirstOrDefault());
-    if (result.Decision == AccessDecision.Allow) { await next(); return; }
-    ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
-    ctx.Response.ContentType = "text/plain; charset=utf-8";
-    await ctx.Response.WriteAsync("WoT Companion: access denied. " + result.Message);
-});
 var pageFiles = new PhysicalFileProvider(appRoot);
+
+// The site is public; owner-only endpoints check the viewer.
+Viewer ViewerOf(HttpContext ctx) => gate.Identify(ctx.Request.Headers["X-MS-CLIENT-PRINCIPAL-NAME"].FirstOrDefault());
+IResult OwnerOnly() => Results.Problem("Sign in with the owner's account to do this.", statusCode: StatusCodes.Status403Forbidden);
+
+app.MapGet("/api/me", (HttpContext ctx) => Results.Ok(ViewerOf(ctx)));
 
 // /data comes wholly from the refreshed bundle once one exists, otherwise from the sample shipped with the page.
 // Never a mix: a bundle without account.json must not pick up the sample's.
-app.MapGet("/data/{**path}", (string path, RefreshService refresh) =>
+app.MapGet("/data/{**path}", (string path, RefreshService refresh, HttpContext ctx) =>
 {
+    // Played-tanks data names the owner's account: owner only.
+    if (string.Equals(path, "account.json", StringComparison.OrdinalIgnoreCase) && !ViewerOf(ctx).IsOwner)
+        return Results.NotFound();
     var baseDir = refresh.HasBundle ? refresh.DataDir : Path.Combine(appRoot, "data");
     var full = Path.GetFullPath(Path.Combine(baseDir, path ?? ""));
     if (!full.StartsWith(Path.GetFullPath(baseDir) + Path.DirectorySeparatorChar) || !full.EndsWith(".json") || !File.Exists(full))
@@ -58,15 +58,17 @@ app.MapGet("/api/status", (RefreshService refresh) => Results.Ok(new
     refresh = refresh.Status,
 }));
 
-app.MapPost("/api/data/refresh", (RefreshService refresh) =>
-    !refresh.Configured ? Results.Problem("No application ID. Set Wargaming:ApplicationId in appsettings.json or the WG_APP_ID environment variable.", statusCode: 400)
+app.MapPost("/api/data/refresh", (RefreshService refresh, HttpContext ctx) =>
+    !ViewerOf(ctx).IsOwner ? OwnerOnly()
+    : !refresh.Configured ? Results.Problem("No application ID. Set Wargaming:ApplicationId in appsettings.json or the WG_APP_ID environment variable.", statusCode: 400)
     : refresh.Start() ? Results.Accepted("/api/status", refresh.Status)
     : Results.Problem("A data update is already running.", statusCode: 409));
 
-app.MapGet("/api/state", (StateStore store) => Results.Ok(store.GetAll()));
+app.MapGet("/api/state", (StateStore store, HttpContext ctx) => ViewerOf(ctx).IsOwner ? Results.Ok(store.GetAll()) : OwnerOnly());
 
-app.MapPut("/api/state/{key}", (string key, JsonObject body, StateStore store) =>
+app.MapPut("/api/state/{key}", (string key, JsonObject body, StateStore store, HttpContext ctx) =>
 {
+    if (!ViewerOf(ctx).IsOwner) return OwnerOnly();
     try
     {
         store.Set(key, body["value"]?.DeepClone());
@@ -91,7 +93,8 @@ app.UseStaticFiles(new StaticFileOptions
     OnPrepareResponse = c => c.Context.Response.Headers.CacheControl = "no-cache",
 });
 
-app.Logger.LogInformation("Access: {Mode}", gate.Enabled ? "allowlist" : "open (local use)");
+app.Logger.LogInformation("Access: {Mode}", (builder.Configuration.GetSection("Access:AllowedUsers").Get<string[]>() ?? []).Length > 0
+    ? "public site, owner features for listed accounts" : "local: every visitor is the owner");
 app.Logger.LogInformation("WoT Companion serving {AppRoot}; data from {Source}", appRoot,
     app.Services.GetRequiredService<RefreshService>().HasBundle ? settings.DataDir : "sample data");
 app.Run();

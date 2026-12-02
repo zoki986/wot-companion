@@ -4,18 +4,27 @@ import { parseHash } from './router.js';
 import { nationName, fillIcons } from './ui.js';
 import { escapeHtml } from './lib/text.js';
 import { MAX_COMPARE } from './actions.js';
+import { sessionView, signInUrl, signOutUrl } from './session.js';
 
 {
   const $ = id => document.getElementById(id);
 
-  // Served by the ASP.NET host → its /api; published as a claude.ai artifact → the artifact db; else this browser only.
-  const serverStatus = fetch('api/status', { cache: 'no-store' })
+  // Served by the ASP.NET host → its /api (owner: lists on the server); a claude.ai artifact → the artifact db;
+  // otherwise this browser only.
+  const getJson = url => fetch(url, { cache: 'no-store' })
     .then(r => (r.ok && (r.headers.get('content-type') ?? '').includes('json') ? r.json() : null))
     .catch(() => null);
+  const serverStatus = getJson('api/status');
+  const session = Promise.all([serverStatus, getJson('api/me')]).then(([st, me]) => ({ status: st, ...sessionView(st, me) }));
   const state = createState({
-    getDb: async () => ((await serverStatus) ? serverDb() : window.claude?.use ? window.claude.use('db') : null),
+    getDb: async () => {
+      const s = await session;
+      if (s.serverState) return serverDb();
+      if (s.status) return null;                      // public visitor on the host: this browser only
+      return window.claude?.use ? window.claude.use('db') : null;
+    },
     getUserId: async () => {
-      if (await serverStatus) return 'me';
+      if ((await session).serverState) return 'me';
       const user = window.claude?.use ? await window.claude.use('user') : null;
       return user ? await user.id() : null;
     },
@@ -31,7 +40,7 @@ import { MAX_COMPARE } from './actions.js';
   };
 
   const showStateInfo = () => {
-    $('stateInfo').textContent = state.mode === 'db' ? '' : `Your lists are saved in this browser only${state.reason ? ` (${state.reason})` : ''}.`;
+    $('stateInfo').textContent = state.mode === 'db' ? '' : 'Your lists are saved in this browser only.';
     const n = state.get('compare', []).length;
     $('cmpCount').textContent = n ? `${n}/${MAX_COMPARE}` : '';
   };
@@ -75,6 +84,15 @@ import { MAX_COMPARE } from './actions.js';
   };
   let a11yFocus = false;
 
+  const showAuth = s => {
+    const box = $('authBox');
+    if (s.auth === 'signin') box.innerHTML = `<a href="${signInUrl()}">Sign in</a>`;
+    else if (s.auth === 'signedin') {
+      box.innerHTML = `<span id="who"></span> · <a href="${signOutUrl()}">Sign out</a>`;
+      $('who').textContent = `Signed in as ${s.name}`;
+    }
+  };
+
   // "Update data" (ASP.NET host only): starts a refresh on the server and follows its progress.
   const setupRefresh = st => {
     const box = $('refreshBox');
@@ -115,7 +133,10 @@ import { MAX_COMPARE } from './actions.js';
       showStateInfo();
       state.onChange(() => showStateInfo());
       state.ready.then(() => { showStateInfo(); if (state.mode === 'db') render(); });
-      serverStatus.then(st => { if (st) setupRefresh(st); });
+      session.then(s => {
+        showAuth(s);
+        if (s.canRefresh) setupRefresh(s.status);
+      });
       window.addEventListener('hashchange', () => { a11yFocus = true; render(); });
       await render();
       core.iconsReady.then(() => {

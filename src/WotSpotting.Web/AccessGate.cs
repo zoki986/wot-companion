@@ -1,28 +1,28 @@
 namespace WotSpotting.Web;
 
-public enum AccessDecision { Allow, Deny }
-
-public sealed record AccessResult(AccessDecision Decision, string Message);
+/// <param name="SignedIn">Signed in through App Service authentication.</param>
+/// <param name="IsOwner">May update data, keep lists on the server and see the played-tanks data.</param>
+/// <param name="SignInAvailable">App Service sign-in is on, so the page can offer a sign-in link.</param>
+public sealed record Viewer(bool SignedIn, string? Name, bool IsOwner, bool SignInAvailable);
 
 /// <summary>
-/// Lets only the listed accounts in, using the identity Azure App Service authentication puts in
-/// X-MS-CLIENT-PRINCIPAL-NAME. That header can only be trusted while App Service sign-in is on
-/// (WEBSITE_AUTH_ENABLED), so with an allowlist but no platform sign-in, everyone is refused.
+/// Who is viewing. The site is public; owner features need a signed-in account listed in
+/// Access:AllowedUsers. The identity comes from X-MS-CLIENT-PRINCIPAL-NAME, set by App Service
+/// authentication, and is only trusted while that is on (WEBSITE_AUTH_ENABLED). With no allowlist
+/// (running locally) the viewer is the owner.
 /// </summary>
 public sealed class AccessGate(IReadOnlyCollection<string> allowedUsers, Func<string, string?> env)
 {
-    public bool Enabled => allowedUsers.Count > 0;
-
-    public AccessResult Check(string? principalName)
+    public Viewer Identify(string? principalName)
     {
-        if (!Enabled) return new(AccessDecision.Allow, "");
-        if (!string.Equals(env("WEBSITE_AUTH_ENABLED"), "true", StringComparison.OrdinalIgnoreCase))
-            return new(AccessDecision.Deny, "Access is limited to listed accounts, but App Service sign-in isn't switched on. Turn on Authentication for this web app.");
-        if (string.IsNullOrWhiteSpace(principalName))
-            return new(AccessDecision.Deny, "Not signed in.");
-        return allowedUsers.Any(u => string.Equals(u, principalName, StringComparison.OrdinalIgnoreCase))
-            ? new(AccessDecision.Allow, "")
-            : new(AccessDecision.Deny, $"Signed in as {principalName}, which isn't on this app's allowed list (Access:AllowedUsers).");
+        if (allowedUsers.Count == 0) return new Viewer(false, null, IsOwner: true, SignInAvailable: false);
+
+        bool platformSignIn = string.Equals(env("WEBSITE_AUTH_ENABLED"), "true", StringComparison.OrdinalIgnoreCase);
+        if (!platformSignIn || string.IsNullOrWhiteSpace(principalName))
+            return new Viewer(false, null, false, platformSignIn);
+
+        bool owner = allowedUsers.Any(u => string.Equals(u, principalName, StringComparison.OrdinalIgnoreCase));
+        return new Viewer(true, principalName, owner, true);
     }
 }
 
