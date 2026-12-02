@@ -45,7 +45,7 @@ The fixtures are 8 made-up-but-realistic tanks; the app shows a "sample data" ba
 
 ```bash
 dotnet run --project tests/WotSpotting.Tests   # .NET (no NuGet packages needed)
-node --test app/test                          # front-end logic
+npm test                                      # front-end logic (node --test)
 ```
 
 ## Played tanks

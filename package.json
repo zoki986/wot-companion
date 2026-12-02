@@ -1,0 +1,6 @@
+{
+  "name": "wot-companion-app",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test \"app/test/*.test.js\"" }
+}
