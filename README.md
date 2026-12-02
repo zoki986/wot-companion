@@ -34,33 +34,32 @@ For this host use **Server** if it runs on a machine with a fixed IP, otherwise 
 Settings (`appsettings.json`, section `Wargaming`): `ApplicationId`, `Region` (eu), `Account`
 (your EU nickname, or the `WG_ACCOUNT` environment variable; empty = no played-tank data), `DataDir`, `CacheDir`, `StateFile`. Everything the host writes goes to `App_Data/`.
 
-### Your lists
+### Public site, optional sign-in
 
-Favourites, the compare list, recently viewed, tech-tree targets and camo values are stored by the
-host in `App_Data/state.json`, so every browser that uses the same host sees the same lists.
-Opened from a static copy (no host), the page keeps them in that browser only.
+Anyone can use search, tank pages, tech trees, compare and the spotting calculator; their lists
+stay in their own browser. Signing in with an account listed in `Access:AllowedUsers` (the owner)
+adds the **Update data** button, keeps lists on the host (`App_Data/state.json`) for every device,
+and shows the played-tanks data, which is hidden from everyone else.
+
+Sign-in uses Azure App Service authentication (GitHub provider) with **Allow unauthenticated access**.
+The identity header it sets is trusted only while that sign-in is on (`WEBSITE_AUTH_ENABLED`); with it
+off, every visitor is treated as anonymous. Running locally with no allowlist, you're the owner.
 
 ### Hosting on Azure
 
 Runs on an Azure App Service web app (.NET 10, Windows). `.github/workflows/deploy.yml` deploys `main`
 when the repo variable `AZURE_WEBAPP_NAME` and secret `AZURE_WEBAPP_PUBLISH_PROFILE` are set.
 
-### Security
-
-The host listens on `localhost` only and has **no login**: anyone who can reach it can change your
-lists and start a data update. Don't expose it to the internet without putting authentication in
-front of it. On Azure, set `Access:AllowedUsers` and turn on App Service sign-in:
-the app then lets in only those accounts, and refuses everyone if sign-in is off.
-
 ### Endpoints
 
 | Method | Path | |
 |---|---|---|
-| GET | `/data/*.json` | Data bundle (the updated one, or the sample until the first update) |
+| GET | `/data/*.json` | Data bundle (refreshed, or the sample until the first update); `account.json` owner only |
 | GET | `/api/status` | Configured?, data source, update progress |
-| POST | `/api/data/refresh` | Start a data update (202; 409 while one runs) |
-| GET | `/api/state` | All saved lists |
-| PUT | `/api/state/{key}` | Save one: `{"value": …}`; `null` removes it |
+| GET | `/api/me` | Who is viewing: signed in, owner, sign-in available |
+| POST | `/api/data/refresh` | Start a data update (owner; 202, 409 while one runs) |
+| GET | `/api/state` | All saved lists (owner) |
+| PUT | `/api/state/{key}` | Save one (owner): `{"value": …}`; `null` removes it |
 
 ## Without the host
 

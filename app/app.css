@@ -29,6 +29,8 @@ nav a{text-decoration:none;padding:8px 12px;border-radius:6px;font-weight:600;mi
 nav a[aria-current=page]{background:var(--olive-ink);color:#1d2416}
 #cmpCount:not(:empty){background:var(--flare);color:#fff;border-radius:10px;font-size:12px;padding:0 7px}
 .dataline{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:#cfd3bb;padding-bottom:8px}
+/* sign-in link sits at the right end of the top bar */
+.auth{margin-left:auto;font-size:14px;font-weight:600;white-space:nowrap}.auth a{color:var(--olive-ink)}
 #refreshBox button{min-height:28px;background:transparent;color:var(--olive-ink);border-color:#8b9772}
 #banner:not(:empty){background:var(--flare);color:#fff}
 #banner p{margin:0;padding-block:8px;font-weight:600;font-size:14px}

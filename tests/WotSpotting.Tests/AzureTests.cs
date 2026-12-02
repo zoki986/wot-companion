@@ -10,37 +10,40 @@ public static class AzureTests
 
     public static void Register()
     {
-        Test("AccessGate_Open_When_No_Allowlist", () =>
+        Test("Viewer_Local_Without_Allowlist_Is_Owner", () =>
         {
-            var gate = new AccessGate([], k => null);
-            Equal(AccessDecision.Allow, gate.Check(principalName: null).Decision);
+            // Running on your own PC with no allowlist: you're the owner, there's no sign-in.
+            var v = new AccessGate([], k => null).Identify(principalName: null);
+            Equal(new Viewer(SignedIn: false, Name: null, IsOwner: true, SignInAvailable: false), v);
             return Task.CompletedTask;
         });
 
-        Test("AccessGate_Allows_Listed_User_Case_Insensitive", () =>
+        Test("Viewer_Anonymous_Visitor_Is_Not_Owner", () =>
         {
-            var gate = new AccessGate(["allowed-user"], k => Env(EasyAuthOn, k));
-            Equal(AccessDecision.Allow, gate.Check("Allowed-User").Decision);
+            var v = new AccessGate(["allowed-user"], k => Env(EasyAuthOn, k)).Identify(null);
+            Equal(new Viewer(false, null, false, true), v);
             return Task.CompletedTask;
         });
 
-        Test("AccessGate_Denies_Other_Or_Anonymous_User", () =>
+        Test("Viewer_Listed_User_Is_Owner_Case_Insensitive", () =>
         {
-            var gate = new AccessGate(["allowed-user"], k => Env(EasyAuthOn, k));
-            var other = gate.Check("someone-else");
-            Equal(AccessDecision.Deny, other.Decision);
-            True(other.Message.Contains("someone-else"), "message names the signed-in account");
-            Equal(AccessDecision.Deny, gate.Check(null).Decision);
+            var v = new AccessGate(["allowed-user"], k => Env(EasyAuthOn, k)).Identify("Allowed-User");
+            Equal(new Viewer(true, "Allowed-User", true, true), v);
             return Task.CompletedTask;
         });
 
-        Test("AccessGate_Fails_Closed_When_Platform_Sign_In_Is_Off", () =>
+        Test("Viewer_Other_Signed_In_User_Is_Not_Owner", () =>
         {
-            // Without App Service authentication the identity header could be sent by anyone.
-            var gate = new AccessGate(["allowed-user"], k => null);
-            var r = gate.Check("allowed-user");
-            Equal(AccessDecision.Deny, r.Decision);
-            True(r.Message.Contains("sign-in"), r.Message);
+            var v = new AccessGate(["allowed-user"], k => Env(EasyAuthOn, k)).Identify("someone-else");
+            Equal(new Viewer(true, "someone-else", false, true), v);
+            return Task.CompletedTask;
+        });
+
+        Test("Viewer_Ignores_Identity_Header_When_Platform_Sign_In_Is_Off", () =>
+        {
+            // Without App Service authentication the header could be sent by anyone: treat as anonymous.
+            var v = new AccessGate(["allowed-user"], k => null).Identify("allowed-user");
+            Equal(new Viewer(false, null, false, false), v);
             return Task.CompletedTask;
         });
 
