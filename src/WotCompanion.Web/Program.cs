@@ -23,11 +23,13 @@ var appRoot = builder.Configuration["AppRoot"] is { Length: > 0 } configured ? A
     : Directory.Exists(Path.Combine(root, "../../app/js")) ? Path.GetFullPath(Path.Combine(root, "../../app"))
     : Path.Combine(root, "wwwroot");
 
+builder.Services.AddAppCompression();
 builder.Services.AddSingleton(settings);
 builder.Services.AddSingleton(new StateStore(settings.StateFile));
 builder.Services.AddSingleton(sp => new RefreshService(settings, null, sp.GetRequiredService<ILogger<RefreshService>>()));
 
 var app = builder.Build();
+app.UseResponseCompression();
 
 var pageFiles = new PhysicalFileProvider(appRoot);
 

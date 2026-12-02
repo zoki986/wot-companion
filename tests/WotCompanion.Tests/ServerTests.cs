@@ -1,4 +1,7 @@
 using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using WotCompanion.Core;
 using WotCompanion.Web;
 using static WotCompanion.Tests.ApiFixtures;
@@ -18,6 +21,16 @@ public static class ServerTests
 
     public static void Register()
     {
+        Test("Compression_Covers_Json_And_Https", () =>
+        {
+            var opts = new ServiceCollection().AddAppCompression().BuildServiceProvider()
+                .GetRequiredService<IOptions<ResponseCompressionOptions>>().Value;
+            True(opts.EnableForHttps, "enabled for HTTPS");
+            foreach (var mime in new[] { "application/json", "text/javascript", "text/css" })
+                True(opts.MimeTypes.Contains(mime), $"compresses {mime}");
+            return Task.CompletedTask;
+        });
+
         Test("StateStore_Set_Get_And_Survives_Restart", () =>
         {
             var file = Path.Combine(TempDir("state"), "state.json");
