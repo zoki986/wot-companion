@@ -126,15 +126,50 @@ table.cmp{min-width:560px}
 .cmp-col .seg,.cmp-col>button{margin-top:6px}
 .cmp-col>.muted{display:block}
 
+/* spotting: an artillery range card */
+.spot-grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+#spotForm label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:12px 0 4px}
+#spotForm input{width:100%}
+.gap{margin-top:22px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.picked{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0}
+.picked a{text-decoration:none}
+.card .seg{margin-bottom:6px;width:100%}.card .seg button{flex:1 1 auto}
+.hero{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;margin:12px 0 4px}
+.big{font:700 clamp(54px,9vw,92px)/.95 "Saira Condensed",sans-serif;color:var(--flare);font-variant-numeric:tabular-nums;white-space:nowrap}
+.big small{font-size:.4em;margin-left:4px}
+.hero p{margin:0;max-width:36ch;color:var(--mute)}
+.rows{display:grid;gap:8px;margin-top:14px}
+.row{display:grid;grid-template-columns:84px minmax(0,1fr) 72px;gap:12px;align-items:center;width:100%;min-height:40px;padding:4px;border:0;background:transparent;text-align:left}
+.row[aria-pressed=true]{background:var(--track)}
+.row .lab{font-weight:600;font-size:14px}.row .val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trk{position:relative;height:28px;background:var(--track);border-radius:4px;overflow:hidden;display:block}
+.trk .fill{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--flare),color-mix(in srgb,var(--flare) 70%,transparent));transition:width .3s ease}
+.trk .vrm{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
+.axis{display:grid;grid-template-columns:84px minmax(0,1fr) 72px;gap:12px;padding:0 4px;font-size:12px;color:var(--mute)}
+.ticks{position:relative;height:18px}.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mute)}
+.lg{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;background:var(--flare);vertical-align:middle}.lg.l{width:2px;background:var(--ink);opacity:.5}
+.kill{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.kill label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.kill output{display:block;font:700 32px "Saira Condensed",sans-serif;white-space:nowrap}
+table.spot-table{min-width:640px}
+.spot-table th.c{text-align:center;color:var(--ink);font-size:15px}
+.formula{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}.formula summary{cursor:pointer;font-weight:600;min-height:32px}
+code{overflow-wrap:anywhere;font-size:14px}
+
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100vw - 32px)}
 #toast.show{opacity:1}
 
 @media(max-width:720px){
   .top{position:static}
   .plate-grid{grid-template-columns:minmax(0,1fr)}
+  .spot-grid{grid-template-columns:minmax(0,1fr)}
+  .row,.axis{grid-template-columns:64px minmax(0,1fr) 60px;gap:8px}
   .tankrow{flex-wrap:wrap}.tanklink{flex:1 1 100%}
   .tanklink{grid-template-columns:64px 28px minmax(0,1fr);grid-template-areas:"ico tier name" "ico tier meta" "ico tier head" "ico tier played"}
   .thead,.played{text-align:left}
   .rowacts{padding:0 0 8px 76px}
 }
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(prefers-reduced-motion:reduce){#toast,.trk .fill{transition:none}}
