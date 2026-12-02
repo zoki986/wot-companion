@@ -10,6 +10,7 @@ test('loadCore reads manifest, index, account and icons', async () => {
   assert.equal(core.tanks.get(1).name, 'T-34');
   assert.ok(core.played.has(1));
   assert.equal(core.account.tanks['1'].battles, 85);
+  await core.iconsReady;
   assert.ok(core.icons['1'].startsWith('data:image/png'));
 });
 
@@ -32,6 +33,7 @@ test('loadCore without account.json returns account null and no played tanks', a
 
 test('loadCore survives a missing icons file', async () => {
   const core = await loadCore(fakeFetch({ 'icons.json': null }));
+  await core.iconsReady;
   assert.deepEqual(core.icons, {});
 });
 
@@ -44,4 +46,17 @@ test('loadNation memoises and reports a missing file', async () => {
   assert.equal(a, b);
   assert.equal(calls, 1);
   await assert.rejects(loadNation('france', fakeFetch()), BundleError);
+});
+
+test('loadCore does not wait for icons; they arrive through iconsReady', async () => {
+  const base = fakeFetch();
+  let releaseIcons;
+  const slowIcons = async url => (String(url).endsWith('icons.json')
+    ? new Promise(resolve => { releaseIcons = () => resolve(base(url)); }).then(r => r)
+    : base(url));
+  const core = await Promise.race([loadCore(slowIcons), new Promise((_, rej) => setTimeout(() => rej(new Error('loadCore waited for icons')), 300))]);
+  assert.deepEqual(core.icons, {});
+  releaseIcons();
+  await core.iconsReady;
+  assert.ok(core.icons['1'].startsWith('data:image/png'));
 });

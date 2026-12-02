@@ -24,7 +24,19 @@ export function tankIcon(core, t, cls = 'ico') {
   const src = core.icons[String(t.id)];
   return src && src.startsWith('data:image/')
     ? `<img class="${cls}" src="${esc(src)}" alt="" width="60" height="30" loading="lazy">`
-    : `<span class="${cls} ico-none" aria-hidden="true">${esc(CLASSES[t.type] ?? '')}</span>`;
+    : `<span class="${cls} ico-none" data-icon-for="${t.id}" aria-hidden="true">${esc(CLASSES[t.type] ?? '')}</span>`;
+}
+
+/** Swaps class-badge placeholders for icons that arrived after the view rendered. */
+export function fillIcons(root, core) {
+  for (const ph of root.querySelectorAll('[data-icon-for]')) {
+    const src = core.icons[ph.dataset.iconFor];
+    if (!src || !src.startsWith('data:image/')) continue;
+    const img = document.createElement('img');
+    img.className = ph.className.replace('ico-none', '').trim();
+    img.src = src; img.alt = ''; img.width = 60; img.height = 30;
+    ph.replaceWith(img);
+  }
 }
 
 export function playedBadge(core, id) {

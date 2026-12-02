@@ -1,7 +1,7 @@
 import { loadCore, loadNation, BundleError } from './data.js';
 import { createState } from './state.js';
 import { parseHash } from './router.js';
-import { nationName } from './ui.js';
+import { nationName, fillIcons } from './ui.js';
 import { escapeHtml } from './lib/text.js';
 import { MAX_COMPARE } from './actions.js';
 
@@ -88,6 +88,12 @@ import { MAX_COMPARE } from './actions.js';
       state.ready.then(() => { showStateInfo(); if (state.mode === 'db') render(); });
       window.addEventListener('hashchange', () => { a11yFocus = true; render(); });
       await render();
+      core.iconsReady.then(() => {
+        fillIcons(document.getElementById('view'), core);
+        // Views that redraw later pick icons up from core.icons; catch any drawn while icons loaded.
+        new MutationObserver(() => fillIcons(document.getElementById('view'), core))
+          .observe(document.body, { childList: true, subtree: true });
+      });
     } catch (err) {
       $('dataInfo').textContent = 'No data';
       if (err instanceof BundleError) showError(err);

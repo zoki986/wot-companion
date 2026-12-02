@@ -34,15 +34,19 @@ export async function loadCore(fetchFn = fetch) {
     throw new BundleError('No tank data found. Run `wot-export bundle` and publish the data folder.');
   }
   checkSchema(manifest, 'manifest.json');
-  const index = await getJson(fetchFn, 'index.json');
+  // Icons are the largest file (several MB), so the page doesn't wait for them: they fill in via iconsReady.
+  const iconsPromise = getJson(fetchFn, 'icons.json', { optional: true }).catch(() => null);
+  const [index, account] = await Promise.all([
+    getJson(fetchFn, 'index.json'),
+    manifest.hasAccount ? getJson(fetchFn, 'account.json', { optional: true }) : null,
+  ]);
   checkSchema(index, 'index.json');
-
-  const account = manifest.hasAccount ? await getJson(fetchFn, 'account.json', { optional: true }) : null;
-  const iconsDoc = await getJson(fetchFn, 'icons.json', { optional: true });
 
   const tanks = new Map(index.tanks.map(t => [t.id, t]));
   const played = new Set(Object.keys(account?.tanks ?? {}).map(Number).filter(id => tanks.has(id)));
-  return { manifest, index, tanks, account: account ?? null, played, icons: iconsDoc?.icons ?? {} };
+  const core = { manifest, index, tanks, account: account ?? null, played, icons: {} };
+  core.iconsReady = iconsPromise.then(doc => { Object.assign(core.icons, doc?.icons ?? {}); return core.icons; });
+  return core;
 }
 
 const nationCache = new Map();
