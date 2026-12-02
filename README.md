@@ -40,11 +40,17 @@ Favourites, the compare list, recently viewed, tech-tree targets and camo values
 host in `App_Data/state.json`, so every browser that uses the same host sees the same lists.
 Opened from a static copy (no host), the page keeps them in that browser only.
 
+### Hosting on Azure (free)
+
+See [docs/azure-setup.md](docs/azure-setup.md): Free F1 web app, GitHub sign-in limited to your account,
+automatic deploy on every push to `main`.
+
 ### Security
 
 The host listens on `localhost` only and has **no login**: anyone who can reach it can change your
 lists and start a data update. Don't expose it to the internet without putting authentication in
-front of it (e.g. a reverse proxy with a password, or Azure App Service authentication).
+front of it. On Azure, set `Access:AllowedUsers` and turn on App Service sign-in (docs/azure-setup.md):
+the app then lets in only those accounts, and refuses everyone if sign-in is off.
 
 ### Endpoints
 
