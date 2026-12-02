@@ -48,10 +48,11 @@ export function createState(provider, storage = globalThis.localStorage ?? null)
       const uid = await provider.getUserId();
       if (!uid) { api.reason = 'no user id'; return; }
       col = db.collection(`data/users/${uid}`);
+      let timer;
       const snap = await Promise.race([
         col.get(),
-        new Promise((_, reject) => setTimeout(() => reject({ code: 'timeout' }), DB_TIMEOUT_MS)),
-      ]);
+        new Promise((_, reject) => { timer = setTimeout(() => reject({ code: 'timeout' }), DB_TIMEOUT_MS); }),
+      ]).finally(() => clearTimeout(timer));
       for (const d of snap.docs) if (d.exists) values.set(d.id, d.data()?.value ?? null);
       api.mode = 'db';
       api.reason = '';
