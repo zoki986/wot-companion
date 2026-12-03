@@ -11,6 +11,33 @@ public static class ApiClientTests
 
     public static void Register()
     {
+        Test("Account_Tanks_Hidden_Is_Null", async () =>
+        {
+            True(await Client(Standard(accountHidden: true)).GetAccountTanksAsync(AccountId, default) is null, "hidden → null");
+            var tanks = await Client(Standard()).GetAccountTanksAsync(AccountId, default);
+            True(tanks is { Count: 3 }, $"public → list, count {tanks?.Count}");
+        });
+
+        Test("Find_Account_Returns_Wargaming_Spelling", async () =>
+        {
+            var h = Standard().Map("/wot/account/list/", "account_list.json", ("search", "SAMPLE_PLAYER"));
+            var m = await Client(h).FindAccountAsync("SAMPLE_PLAYER", default);
+            True(m is not null, "found");
+            Equal(AccountId, m!.AccountId);
+            Equal("sample_player", m.Nickname);
+            True(await Client(Standard()).FindAccountAsync("nobody", default) is null, "unknown → null");
+        });
+
+        Test("Shared_Throttle_Spaces_Two_Clients", async () =>
+        {
+            using var throttle = new RequestThrottle(5);
+            var a = new WgApiClient(BaseUrl, "x", handler: Standard(), throttle: throttle);
+            var b = new WgApiClient(BaseUrl, "x", handler: Standard(), throttle: throttle);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < 4; i++) await (i % 2 == 0 ? a : b).FindAccountAsync("sample_player", default);
+            True(sw.ElapsedMilliseconds >= 550, $"4 requests at 5/s took {sw.ElapsedMilliseconds} ms");
+        });
+
         Test("GetAllVehicles_Reads_All_Pages_And_TechTree_Fields", async () =>
         {
             var vehicles = await Client(Standard()).GetAllVehiclesAsync("en", default);
@@ -59,12 +86,6 @@ public static class ApiClientTests
             Equal(85, t34.Battles);
             Equal(46, t34.Wins);
             Equal(2, t34.MarkOfMastery);
-        });
-
-        Test("GetAccountTanks_Hidden_Profile_Returns_Empty", async () =>
-        {
-            var tanks = await Client(Standard(accountHidden: true)).GetAccountTanksAsync(AccountId, default);
-            Equal(0, tanks.Count);
         });
 
         Test("GetBytes_Returns_Icon_And_Null_On_404", async () =>
