@@ -1,4 +1,4 @@
-import { STAT_ROWS, STAT_GROUPS, statValue, derived } from '../lib/stats.js';
+import { STAT_ROWS, STAT_GROUPS, statValue, statText, statRange, derived } from '../lib/stats.js';
 import { escapeHtml as esc, formatStat } from '../lib/text.js';
 import { tankIcon, roman, nationName, CLASS_NAMES, MASTERY, bindTankActions } from '../ui.js';
 import { toggleFavourite, pushRecent } from '../actions.js';
@@ -14,11 +14,14 @@ const CAMO_KEYS = new Set(['camoStill', 'camoMoving']);
  */
 export function tankSections(record, config, extra) {
   const profile = record?.profiles?.[config] ?? null;
+  const turretless = profile?.armor != null && profile.armor.turret == null;
   return STAT_GROUPS.map(group => ({
     group,
-    rows: STAT_ROWS.filter(r => r.group === group).map(r => {
+    rows: STAT_ROWS.filter(r => r.group === group && !(turretless && r.turretArmor)).map(r => {
       const v = statValue(r, profile, extra);
-      const text = v === null && CAMO_KEYS.has(r.key) && !extra ? 'not in API data' : formatStat(v, r.digits, r.unit);
+      const range = v === null ? null : statRange(r, profile);
+      const text = v === null && CAMO_KEYS.has(r.key) && !extra ? 'not in API data'
+        : statText(r, profile, extra) + (range ? ` (${formatStat(range[0])}–${formatStat(range[1])})` : '');
       return { key: r.key, label: r.label, value: text };
     }),
   }));

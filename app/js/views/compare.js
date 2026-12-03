@@ -1,4 +1,4 @@
-import { STAT_ROWS, STAT_GROUPS, statValue, bestIndex } from '../lib/stats.js';
+import { STAT_ROWS, STAT_GROUPS, statValue, statText, bestIndex } from '../lib/stats.js';
 import { escapeHtml as esc, formatStat } from '../lib/text.js';
 import { searchTanks } from './search.js';
 import { tankIcon, roman, CLASSES } from '../ui.js';
@@ -18,13 +18,11 @@ export function compareTable(entries, records, tanks) {
   const groups = STAT_GROUPS.map(group => ({
     group,
     rows: STAT_ROWS.filter(r => r.group === group).map(r => {
-      const values = cols.map(e => {
-        const rec = records.get(e.tankId);
-        return statValue(r, rec.profiles?.[e.config], rec.extra);
-      });
+      const profiles = cols.map(e => records.get(e.tankId));
+      const values = profiles.map((rec, i) => statValue(r, rec.profiles?.[cols[i].config], rec.extra));
       if (values.every(v => v === null)) return null;
       const best = new Set(bestIndex(values, r.better));
-      return { key: r.key, label: r.label, cells: values.map((v, i) => ({ text: formatStat(v, r.digits, r.unit), best: best.has(i) })) };
+      return { key: r.key, label: r.label, cells: values.map((v, i) => ({ text: statText(r, profiles[i].profiles?.[cols[i].config], profiles[i].extra), best: best.has(i) })) };
     }).filter(Boolean),
   })).filter(g => g.rows.length > 0);
   return { columns, groups };
