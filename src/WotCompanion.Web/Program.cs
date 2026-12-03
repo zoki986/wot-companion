@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.FileProviders;
+using WotCompanion.Core;
 using WotCompanion.Web;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,8 +8,6 @@ var builder = WebApplication.CreateBuilder(args);
 var settings = builder.Configuration.GetSection("Wargaming").Get<WargamingSettings>() ?? new WargamingSettings();
 if (Environment.GetEnvironmentVariable("WG_APP_ID") is { Length: > 0 } envId)
     settings.ApplicationId = envId;
-if (Environment.GetEnvironmentVariable("WG_ACCOUNT") is { Length: > 0 } envAccount)
-    settings.Account = envAccount;
 var root = builder.Environment.ContentRootPath;
 string Abs(string p) => Path.IsPathRooted(p) ? p : Path.GetFullPath(Path.Combine(root, p));
 // Writable files: next to the app locally, in the persistent %HOME% on Azure App Service.
@@ -26,7 +25,14 @@ var appRoot = builder.Configuration["AppRoot"] is { Length: > 0 } configured ? A
 builder.Services.AddAppCompression();
 builder.Services.AddSingleton(settings);
 builder.Services.AddSingleton(new StateStore(settings.StateFile));
-builder.Services.AddSingleton(sp => new RefreshService(settings, null, sp.GetRequiredService<ILogger<RefreshService>>()));
+var bundles = new BundleStore(settings.DataDir);
+builder.Services.AddSingleton(bundles);
+builder.Services.AddSingleton(TimeProvider.System);
+// One throttle for every request the host sends to Wargaming (refresh and player lookups): 8/s of the 10/s per IP.
+builder.Services.AddSingleton(new RequestThrottle(8));
+builder.Services.AddSingleton(new RunRecordStore(Path.Combine(Path.GetDirectoryName(settings.StateFile)!, "refresh-run.json")));
+builder.Services.AddSingleton(sp => new RefreshService(settings, bundles, sp.GetRequiredService<RunRecordStore>(),
+    sp.GetRequiredService<RequestThrottle>(), sp.GetRequiredService<TimeProvider>(), null, sp.GetRequiredService<ILogger<RefreshService>>()));
 
 var app = builder.Build();
 app.UseResponseCompression();
@@ -39,24 +45,22 @@ IResult OwnerOnly() => Results.Problem("Sign in with the owner's account to do t
 
 app.MapGet("/api/me", (HttpContext ctx) => Results.Ok(ViewerOf(ctx)));
 
-// /data comes wholly from the refreshed bundle once one exists, otherwise from the sample shipped with the page.
-// Never a mix: a bundle without account.json must not pick up the sample's.
-app.MapGet("/data/{**path}", (string path, RefreshService refresh, HttpContext ctx) =>
+// /data comes wholly from the refreshed bundle being served once one exists, otherwise from the sample shipped
+// with the page. Never a mix: the refreshed bundle has no account.json and must not pick up the sample's.
+app.MapGet("/data/{**path}", (string path) =>
 {
-    // Played-tanks data names the owner's account: owner only.
-    if (string.Equals(path, "account.json", StringComparison.OrdinalIgnoreCase) && !ViewerOf(ctx).IsOwner)
-        return Results.NotFound();
-    var baseDir = refresh.HasBundle ? refresh.DataDir : Path.Combine(appRoot, "data");
+    var baseDir = bundles.CurrentDir ?? Path.Combine(appRoot, "data");
     var full = Path.GetFullPath(Path.Combine(baseDir, path ?? ""));
     if (!full.StartsWith(Path.GetFullPath(baseDir) + Path.DirectorySeparatorChar) || !full.EndsWith(".json") || !File.Exists(full))
         return Results.NotFound();
     return Results.File(full, "application/json; charset=utf-8");
 });
 
-app.MapGet("/api/status", (RefreshService refresh) => Results.Ok(new
+app.MapGet("/api/status", (RefreshService refresh, TimeProvider time) => Results.Ok(new
 {
     configured = refresh.Configured,
     dataSource = refresh.HasBundle ? "bundle" : "sample",
+    dataAgeHours = bundles.GeneratedUtc is DateTime g ? Math.Round((time.GetUtcNow().UtcDateTime - g).TotalHours, 1) : (double?)null,
     refresh = refresh.Status,
 }));
 
@@ -98,5 +102,5 @@ app.UseStaticFiles(new StaticFileOptions
 app.Logger.LogInformation("Access: {Mode}", (builder.Configuration.GetSection("Access:AllowedUsers").Get<string[]>() ?? []).Length > 0
     ? "public site, owner features for listed accounts" : "local: every visitor is the owner");
 app.Logger.LogInformation("WoT Companion serving {AppRoot}; data from {Source}", appRoot,
-    app.Services.GetRequiredService<RefreshService>().HasBundle ? settings.DataDir : "sample data");
+    bundles.CurrentDir ?? "sample data");
 app.Run();

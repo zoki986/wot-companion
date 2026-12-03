@@ -5,13 +5,11 @@ public sealed class WargamingSettings
 {
     public string ApplicationId { get; set; } = "";
     public string Region { get; set; } = "eu";
-    /// <summary>EU nickname for played-tank data; empty = none. WG_ACCOUNT overrides it.</summary>
-    public string Account { get; set; } = "";
     public string Language { get; set; } = "en";
     public string? BaseUrl { get; set; }
-    /// <summary>Where refreshed bundles are written and served from (/data).</summary>
+    /// <summary>Where refreshed bundles are written (one folder per run) and served from (/data).</summary>
     public string DataDir { get; set; } = "App_Data/bundle";
-    /// <summary>Raw API response cache; lets an interrupted refresh resume.</summary>
+    /// <summary>Raw API responses of the current run only; lets an interrupted refresh resume.</summary>
     public string CacheDir { get; set; } = "App_Data/wgcache";
     /// <summary>Personal state (favourites, compare list, camo values).</summary>
     public string StateFile { get; set; } = "App_Data/state.json";

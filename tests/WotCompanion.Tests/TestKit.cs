@@ -105,3 +105,11 @@ public sealed class FakeHandler : HttpMessageHandler
             .GroupBy(p => Uri.UnescapeDataString(p[0]))
             .ToDictionary(g => g.Key, g => Uri.UnescapeDataString(g.Last().ElementAtOrDefault(1) ?? ""));
 }
+
+/// <summary>A clock the test moves by hand.</summary>
+public sealed class FixedTime(DateTimeOffset now) : TimeProvider
+{
+    private DateTimeOffset _now = now;
+    public override DateTimeOffset GetUtcNow() => _now;
+    public void Advance(TimeSpan by) => _now += by;
+}
