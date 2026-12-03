@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { STAT_ROWS, derived, bestIndex, statValue } from '../js/lib/stats.js';
+import { STAT_ROWS, derived, bestIndex, statValue, statText, statRange } from '../js/lib/stats.js';
 
 const ussr = JSON.parse(readFileSync(new URL('../data/nations/ussr.json', import.meta.url)));
 const t34Top = ussr.tanks['1'].profiles.top;
@@ -47,4 +47,52 @@ test('bestIndex respects direction and needs two values', () => {
   assert.deepEqual(bestIndex([4, 4], 'none'), []);
   assert.deepEqual(bestIndex([600, 600, 600], 'high'), [], 'all equal: nothing is best');
   assert.deepEqual(bestIndex([600, null, 600], 'low'), []);
+});
+
+// Turretless tank destroyer, shaped like the API's raw profile.
+const td = {
+  hp: 1850, weight: 57600, max_ammo: 30,
+  engine: { power: 1000, fire_chance: 0.15 },
+  armor: { turret: null, hull: { front: 180, sides: 80, rear: 40 } },
+  turret: { traverse_speed: null, traverse_left_arc: 10, traverse_right_arc: 10, view_range: 380 },
+  gun: { traverse_speed: 26, fire_rate: 3 },
+  ammo: [
+    { damage: [563, 750, 938], penetration: [220, 293, 366] },
+    { damage: [563, 750, 938], penetration: [296, 395, 494] },
+    { damage: [825, 1100, 1375], penetration: [68, 90, 113] },
+  ],
+};
+const row = key => STAT_ROWS.find(r => r.key === key);
+
+test('rows for data the API already gives: shell damage, ammo, weight, power, fire chance', () => {
+  const v = key => statValue(row(key), td, null);
+  assert.equal(v('alphaPrem'), 750);
+  assert.equal(v('alphaHe'), 1100);
+  assert.equal(v('ammo'), 30);
+  assert.equal(v('potential'), 22500);
+  assert.equal(v('weight'), 57.6);
+  assert.equal(v('power'), 1000);
+  assert.equal(v('fireChance'), 15);
+});
+
+test('gun traverse uses the turret when there is one, else the gun', () => {
+  assert.equal(statValue(row('turretTraverse'), td, null), 26);
+  assert.equal(statValue(row('turretTraverse'), { ...td, turret: { traverse_speed: 34 }, gun: { traverse_speed: 44 } }, null), 34);
+});
+
+test('gun arc: total degrees as the value, limits or full turn as text', () => {
+  assert.equal(statValue(row('gunArc'), td, null), 20);
+  assert.equal(statText(row('gunArc'), td, null), '−10° / +10°');
+  const turreted = { turret: { traverse_left_arc: 180, traverse_right_arc: 180 } };
+  assert.equal(statText(row('gunArc'), turreted, null), 'full turn');
+  assert.equal(statText(row('gunArc'), {}, null), '–');
+  assert.equal(statText(row('alpha'), td, null), '750 HP');
+});
+
+test('damage and penetration rows give min–max ranges', () => {
+  assert.deepEqual(statRange(row('alpha'), td), [563, 938]);
+  assert.deepEqual(statRange(row('pen2'), td), [296, 494]);
+  assert.deepEqual(statRange(row('alphaHe'), td), [825, 1375]);
+  assert.equal(statRange(row('alpha'), {}), null);
+  assert.equal(statRange(row('hp'), td), null);
 });

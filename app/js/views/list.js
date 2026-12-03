@@ -9,10 +9,11 @@ import { playerWords } from '../player.js';
 
 /** Short column headers; the full label is the header's tooltip. */
 const SHORT = {
-  alpha: 'Dmg', pen1: 'Pen', pen2: 'Pen prem', pen3: 'Pen HE', dpm: 'DPM', reload: 'Reload', fireRate: 'RoF',
+  alpha: 'Dmg', alphaPrem: 'Dmg prem', alphaHe: 'Dmg HE', ammo: 'Ammo', potential: 'Pot dmg', fireChance: 'Fire %',
+  weight: 'Weight', power: 'Power', gunArc: 'Gun arc', pen1: 'Pen', pen2: 'Pen prem', pen3: 'Pen HE', dpm: 'DPM', reload: 'Reload', fireRate: 'RoF',
   aim: 'Aim', dispersion: 'Disp', caliber: 'Cal', depression: 'Depr', elevation: 'Elev', hp: 'HP',
   hullFront: 'Hull F', hullSides: 'Hull S', hullRear: 'Hull R', turretFront: 'Tur F', turretSides: 'Tur S', turretRear: 'Tur R',
-  speedFwd: 'Speed', speedBack: 'Reverse', pw: 'P/W', hullTraverse: 'Hull trav', turretTraverse: 'Tur trav',
+  speedFwd: 'Speed', speedBack: 'Reverse', pw: 'P/W', hullTraverse: 'Hull trav', turretTraverse: 'Gun trav',
   viewRange: 'View', signal: 'Signal', camoStill: 'Camo', camoMoving: 'Camo mov',
 };
 
