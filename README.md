@@ -46,7 +46,8 @@ Settings (`appsettings.json`, section `Wargaming`): `ApplicationId` (or `WG_APP_
 Anyone can type an EU nickname in the top bar to see that player's played tanks (battles, win rate,
 mastery) in search, the all-tanks table, tank pages, tech trees and compare. The page asks the host
 (`/api/player`), which asks Wargaming; answers are kept for 30 minutes (5 for unknown names). Each
-visitor gets 20 lookups a minute that the host has to forward to Wargaming. The nickname is remembered
+visitor gets 20 lookups a minute that the host has to forward to Wargaming, and the whole site 2 a second
+(bursts of 10), so lookups never crowd out the daily rebuild. The nickname is remembered
 in the visitor's browser.
 
 ### Public site, optional sign-in

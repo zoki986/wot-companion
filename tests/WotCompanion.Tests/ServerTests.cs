@@ -198,10 +198,11 @@ public static class ServerTests
             var dir = TempDir("refresh");
             var cache = Directory.CreateDirectory(Path.Combine(dir, "cache")).FullName;
             File.WriteAllText(Path.Combine(cache, "0123456789abcdef0123456789abcdef.json"), "{}");  // written by the old client
-            File.WriteAllText(Path.Combine(cache, "0123456789abcdef0123456789abcdef.bin"), "x");
+            File.WriteAllText(Path.Combine(cache, "0123456789ABCDEF0123456789ABCDEF.bin"), "x");
+            File.WriteAllText(Path.Combine(cache, "state.json"), "{}");  // CacheDir pointed somewhere shared
             var svc = Svc(dir, () => Standard());
             svc.Start(); await svc.Current!;
-            Equal(0, Directory.GetFiles(cache).Length, "old top-level cache files removed");
+            Equal("state.json", string.Join(",", Directory.GetFiles(cache).Select(Path.GetFileName)), "only the old client's cache files removed");
         });
 
         Test("Store_Keeps_Previous_Version_Only", () =>

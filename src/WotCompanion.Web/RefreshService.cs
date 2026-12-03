@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 using WotCompanion.Core;
 using WotCompanion.Core.Bundling;
 
@@ -11,7 +12,7 @@ public sealed record RefreshStatus(bool Running, DateTime? StartedUtc, DateTime?
 /// Builds the data bundle from the Wargaming API in the background, one run at a time, into a new
 /// version folder of the <see cref="BundleStore"/>. Saved API answers only serve to resume an interrupted run.
 /// </summary>
-public sealed class RefreshService(WargamingSettings settings, BundleStore store, RunRecordStore runs, RequestThrottle throttle,
+public sealed partial class RefreshService(WargamingSettings settings, BundleStore store, RunRecordStore runs, RequestThrottle throttle,
     TimeProvider time, Func<HttpMessageHandler?>? handlerFactory = null, ILogger<RefreshService>? logger = null)
 {
     /// <summary>A run cache older than this is not resumed: its answers may predate a patch.</summary>
@@ -98,10 +99,11 @@ public sealed class RefreshService(WargamingSettings settings, BundleStore store
 
     private void DropOldRunCache()
     {
-        // Older hosts kept every answer forever directly in CacheDir; those must never be read again.
+        // Older hosts kept every answer forever directly in CacheDir, named by a 32-hex hash; those must never
+        // be read again. Only those names go, in case CacheDir is shared with other files.
         var root = Path.GetFullPath(settings.CacheDir);
         if (Directory.Exists(root))
-            foreach (var f in Directory.GetFiles(root))
+            foreach (var f in Directory.GetFiles(root).Where(f => OldCacheName().IsMatch(Path.GetFileName(f))))
                 try { File.Delete(f); } catch (IOException) { } catch (UnauthorizedAccessException) { }
 
         var dir = RunCacheDir;
@@ -111,6 +113,9 @@ public sealed class RefreshService(WargamingSettings settings, BundleStore store
         if (oldest is DateTime o && time.GetUtcNow().UtcDateTime - o >= MaxResumeAge)
             Directory.Delete(dir, recursive: true);
     }
+
+    [GeneratedRegex("^[0-9A-Fa-f]{32}\\.(json|bin)$")]
+    private static partial Regex OldCacheName();
 
     private void TryDeleteRunCache()
     {

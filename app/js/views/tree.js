@@ -97,11 +97,13 @@ export async function renderTree(root, ctx, nationArg) {
   if (target && pos.has(target)) root.querySelector('.treebox')?.scrollTo({ left: Math.max(0, pos.get(target).x - 200) });
 }
 
-function targetPanel(core, result, target) {
+export function targetPanel(core, result, target) {
   if (!target) return '';
   const t = core.tanks.get(target);
   if (!result) return `<p class="target-result">${esc(t?.name ?? 'This tank')} can't be reached by research in this tree.</p>`;
-  if (result.path.length === 1) return `<p class="target-result">${esc(playerWords(core.account?.nickname).alreadyPlayed(t.name))}</p>`;
+  if (result.path.length === 1) return `<p class="target-result">${esc(result.start === target && core.account
+    ? playerWords(core.account.nickname).alreadyPlayed(t.name)
+    : `${t.name} starts its line: there is nothing to research.`)}</p>`;
   const from = result.start ? core.tanks.get(result.start) : core.tanks.get(result.path[0]);
   const words = playerWords(core.account?.nickname);
   const startText = esc(result.start ? words.fromNearest(from.name) : words.notPlayedLine(roman(from.tier), from.name));

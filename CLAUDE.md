@@ -63,7 +63,7 @@ average damage × average penetration of the first shell (`TopConfigSelector`).
 ## Access model (`AccessGate`)
 
 - The site is public, including tank data and `GET /api/player?name=` (any EU player's played tanks,
-  cached, rate-limited per visitor). **Owner-only:** `POST /api/data/refresh`, `GET/PUT /api/state`.
+  cached; `LookupGate`: 20/min per visitor plus a site-wide 2/s, burst 10). **Owner-only:** `POST /api/data/refresh`, `GET/PUT /api/state`.
 - Tank data rebuilds itself (`RefreshScheduler` + `RefreshPolicy`): on start without data, then when it is
   24 h old; 6 h backoff after a failed/held run or 3 interrupted attempts. Bundles are dated folders under
   `DataDir`, `current.txt` names the served one (`BundleStore`); `BundleQuality` holds back broken rebuilds.
