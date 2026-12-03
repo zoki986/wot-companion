@@ -5,6 +5,7 @@ ApiClientTests.Register();
 TopConfigSelectorTests.Register();
 BundleTests.Register();
 ServerTests.Register();
+RefreshPolicyTests.Register();
 AzureTests.Register();
 
 return await TestKit.RunAllAsync(args.FirstOrDefault());
