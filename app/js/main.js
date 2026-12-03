@@ -5,6 +5,7 @@ import { nationName, fillIcons } from './ui.js';
 import { escapeHtml } from './lib/text.js';
 import { MAX_COMPARE } from './actions.js';
 import { sessionView, signInUrl, signOutUrl } from './session.js';
+import { lookupPlayer, setPlayer, createLatest, normalizeNickname, isValidNickname } from './player.js';
 
 {
   const $ = id => document.getElementById(id);
@@ -118,12 +119,78 @@ import { sessionView, signInUrl, signOutUrl } from './session.js';
     });
   };
 
+  // Player box (host only): any visitor types an EU nickname; their played tanks fill core.account/core.played.
+  const setupPlayer = (core, changed) => {
+    const box = $('playerBox');
+    const latest = createLatest();
+    let editing = false, pending = null, message = '';
+    setPlayer(core, null);            // the host serves no account.json; never show the sample's player
+    changed();
+
+    const draw = () => {
+      box.hidden = false;
+      const nick = core.account?.nickname;
+      if (pending) box.innerHTML = `<span>Looking up <b id="pNick"></b>…</span>`;
+      else if (nick && !editing)
+        box.innerHTML = `<span>Played tanks of <b id="pNick"></b></span> · <button type="button" class="linkish" id="pChange">Change</button> · <button type="button" class="linkish" id="pClear">Clear</button>`;
+      else
+        box.innerHTML = `<form id="pForm" class="pform"><label class="sr" for="pName">Your EU nickname</label>
+          <input id="pName" name="nickname" placeholder="Your EU nickname" autocomplete="nickname" spellcheck="false" maxlength="24">
+          <button type="submit" class="mini">Show</button>${nick ? ' <button type="button" class="linkish" id="pCancel">Cancel</button>' : ''}</form>`;
+      const n = box.querySelector('#pNick');
+      if (n) n.textContent = pending ?? nick;
+      const msg = document.createElement('span');
+      msg.className = 'pmsg'; msg.setAttribute('role', 'status'); msg.textContent = message;
+      box.append(msg);
+    };
+
+    const show = async name => {
+      pending = name; message = ''; draw();
+      const { stale, value: r } = await latest.run(() => lookupPlayer(name));
+      if (stale) return;
+      pending = null;
+      message = r.message ?? '';
+      if (r.ok) {
+        setPlayer(core, r.account);
+        editing = !core.account;          // hidden profile: keep the form open
+        if (core.account) state.set('player', { nickname: r.account.nickname });
+      } else if (/^No EU player/.test(r.message)) {
+        state.set('player', null);
+      }
+      draw();
+      changed();
+    };
+
+    box.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = normalizeNickname(box.querySelector('#pName').value);
+      if (!isValidNickname(name)) { message = "That isn't a valid nickname (3–24 letters, digits or _)."; draw(); return; }
+      editing = false;
+      show(name);
+    });
+    box.addEventListener('click', e => {
+      const id = e.target.id;
+      if (id === 'pChange') { editing = true; message = ''; draw(); box.querySelector('#pName')?.focus(); }
+      if (id === 'pCancel') { editing = false; message = ''; draw(); }
+      if (id === 'pClear') { latest.run(async () => null); setPlayer(core, null); state.set('player', null); message = ''; editing = false; draw(); changed(); }
+    });
+
+    draw();
+    state.ready.then(() => {
+      const saved = state.get('player')?.nickname;
+      if (isValidNickname(saved)) show(saved);
+    });
+  };
+
   (async () => {
     try {
       const core = await loadCore();
       const when = new Date(core.manifest.generatedUtc);
-      $('dataInfo').textContent = `${core.manifest.tankCount} tanks · Wargaming EU API · data ${when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`
-        + (core.account ? ` · played tanks of ${core.account.nickname}` : '');
+      const showDataInfo = () => {
+        $('dataInfo').textContent = `${core.manifest.tankCount} tanks · Wargaming EU API · data ${when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`
+          + (core.account ? ` · played tanks of ${core.account.nickname}` : '');
+      };
+      showDataInfo();
       if (core.manifest.sample)
         $('banner').innerHTML = '<p class="wrap">Sample data: 8 made-up tanks for testing. Run <code>wot-export bundle</code> and publish to see the real EU tanks.</p>';
       ctx = {
@@ -137,6 +204,7 @@ import { sessionView, signInUrl, signOutUrl } from './session.js';
       session.then(s => {
         showAuth(s);
         if (s.canRefresh) setupRefresh(s.status);
+        if (s.status) setupPlayer(core, () => { showDataInfo(); render(); });
       });
       window.addEventListener('hashchange', () => { a11yFocus = true; render(); });
       await render();

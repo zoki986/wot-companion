@@ -62,7 +62,7 @@ export async function renderTank(root, ctx, tankId) {
             </div>
           </div>
           <div class="plate-side">
-            ${rec ? `<p class="record"><b>${formatStat(rec.battles)}</b> battles · <b>${formatStat(rec.battles ? rec.wins / rec.battles * 100 : null, 1)}%</b> wins${rec.markOfMastery ? ` · ${esc(MASTERY[rec.markOfMastery] ?? '')}` : ''}</p>` : (core.account ? '<p class="muted">Not played on your account.</p>' : '')}
+            ${rec ? `<p class="record"><b>${formatStat(rec.battles)}</b> battles · <b>${formatStat(rec.battles ? rec.wins / rec.battles * 100 : null, 1)}%</b> wins${rec.markOfMastery ? ` · ${esc(MASTERY[rec.markOfMastery] ?? '')}` : ''}</p>` : (core.account ? `<p class="muted">Not played on ${esc(core.account.nickname)}.</p>` : '')}
             <div class="seg" role="group" aria-label="Configuration">
               <button type="button" data-cfg="stock" aria-pressed="${config === 'stock'}">Stock</button>
               <button type="button" data-cfg="top" aria-pressed="${config === 'top'}">Top</button>
