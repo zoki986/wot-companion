@@ -5,6 +5,7 @@ import { buildRows, sortRows, firstDir, readListSettings } from '../lib/tank-tab
 import { tankMatcher } from '../lib/tank-filter.js';
 import { TYPES } from './search.js';
 import { tankIcon, roman, CLASSES, playedBadge, bindTankActions } from '../ui.js';
+import { playerWords } from '../player.js';
 
 /** Short column headers; the full label is the header's tooltip. */
 const SHORT = {
@@ -34,7 +35,7 @@ export async function renderList(root, ctx) {
         <select id="f-nation" aria-label="Nation">${opt('', 'All nations')}${nations.map(n => opt(n, ctx.nationName(n), f.nation)).join('')}</select>
         <select id="f-type" aria-label="Class">${opt('', 'All classes')}${TYPES.map(([v, l]) => opt(v, l, f.type)).join('')}</select>
         <select id="f-prem" aria-label="Premium">${opt('', 'Premium and tech tree')}${opt('only', 'Premium only', f.premium)}${opt('none', 'Tech tree only', f.premium)}</select>
-        ${core.account ? `<label class="check"><input id="f-played" type="checkbox"${f.playedOnly ? ' checked' : ''}> Only tanks I've played</label>` : ''}
+        ${core.account ? `<label class="check"><input id="f-played" type="checkbox"${f.playedOnly ? ' checked' : ''}> ${esc(playerWords(core.account.nickname).onlyPlayed)}</label>` : ''}
       </div>
       <div class="list-tools">
         <span class="seg" role="group" aria-label="Configuration"><button type="button" data-cfg="stock">Stock</button><button type="button" data-cfg="top">Top</button></span>

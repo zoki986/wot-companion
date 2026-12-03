@@ -5,7 +5,7 @@ import { nationName, fillIcons } from './ui.js';
 import { escapeHtml } from './lib/text.js';
 import { MAX_COMPARE } from './actions.js';
 import { sessionView, signInUrl, signOutUrl } from './session.js';
-import { lookupPlayer, setPlayer, createLatest, normalizeNickname, isValidNickname } from './player.js';
+import { lookupPlayer, setPlayer, createLatest, normalizeNickname, isValidNickname, afterLookup } from './player.js';
 
 {
   const $ = id => document.getElementById(id);
@@ -150,13 +150,10 @@ import { lookupPlayer, setPlayer, createLatest, normalizeNickname, isValidNickna
       if (stale) return;
       pending = null;
       message = r.message ?? '';
-      if (r.ok) {
-        setPlayer(core, r.account);
-        editing = !core.account;          // hidden profile: keep the form open
-        if (core.account) state.set('player', { nickname: r.account.nickname });
-      } else if (/^No EU player/.test(r.message)) {
-        state.set('player', null);
-      }
+      const next = afterLookup(name, r, state.get('player')?.nickname);
+      if (r.ok) setPlayer(core, r.account);
+      editing = next.editing;
+      if (next.save !== undefined) state.set('player', next.save);
       draw();
       changed();
     };

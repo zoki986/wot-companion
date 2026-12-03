@@ -8,7 +8,7 @@ export const normalizeNickname = s => String(s ?? '').trim();
 export const isValidNickname = s => typeof s === 'string' && /^[A-Za-z0-9_]{3,24}$/.test(s);
 
 /**
- * @returns {{ ok: true, account, message? } | { ok: false, message }}
+ * @returns {{ ok: true, account, message? } | { ok: false, notFound?: true, message }}
  *   account = { nickname, accountId, fetchedUtc, hidden, tanks: { [tankId]: { battles, wins, markOfMastery } } }
  */
 export async function lookupPlayer(name, fetchFn = fetch) {
@@ -23,7 +23,7 @@ export async function lookupPlayer(name, fetchFn = fetch) {
     if (!account || typeof account.nickname !== 'string') return { ok: false, message: UNAVAILABLE };
     return account.hidden ? { ok: true, account, message: `${account.nickname} keeps their tank data private.` } : { ok: true, account };
   }
-  if (res.status === 404) return { ok: false, message: `No EU player named ${name}.` };
+  if (res.status === 404) return { ok: false, notFound: true, message: `No EU player named ${name}.` };
   if (res.status === 400) return { ok: false, message: "That isn't a valid nickname (3–24 letters, digits or _)." };
   if (res.status === 429) {
     const wait = Number(res.headers?.get('retry-after'));
@@ -48,5 +48,32 @@ export function createLatest() {
       const value = await factory();
       return { stale: mine !== seq, value };
     },
+  };
+}
+
+/**
+ * What the player box does after an answer for `name`, given the nickname saved before.
+ * save: { nickname } to remember, null to forget, undefined to leave as is. editing: keep the form open.
+ * Only a shown player is saved; an unknown name clears the saved one only when it *is* the saved one,
+ * so a typo never erases it.
+ */
+export function afterLookup(name, result, savedNickname) {
+  if (result.ok && !result.account.hidden) return { save: { nickname: result.account.nickname }, editing: false };
+  const savedGone = !result.ok && result.notFound && typeof savedNickname === 'string'
+    && savedNickname.toLowerCase() === String(name).toLowerCase();
+  return { save: savedGone ? null : undefined, editing: true };
+}
+
+/** Copy that names the player shown, or stays neutral without one (plain text: escape it before putting it in markup). */
+export function playerWords(nickname) {
+  return {
+    badgeTitle: `Battles ${nickname} has played in this tank`,
+    mostPlayed: `Most played by ${nickname}`,
+    onlyPlayed: `Only tanks played by ${nickname}`,
+    alreadyPlayed: tank => `${nickname} has already played ${tank}.`,
+    fromNearest: tank => `from ${tank}, the nearest tank ${nickname} has played`,
+    notPlayedLine: (tier, tank) => nickname
+      ? `from tier ${tier} ${tank}, since ${nickname} hasn't played this line`
+      : `from tier ${tier} ${tank}, where the line starts`,
   };
 }

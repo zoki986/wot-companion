@@ -1,6 +1,7 @@
 // Shared HTML pieces. Every value from data goes through esc().
 import { escapeHtml, formatStat } from './lib/text.js';
 import { addToCompare, setSpottingTank } from './actions.js';
+import { playerWords } from './player.js';
 
 export const el = { text: escapeHtml };
 const esc = escapeHtml;
@@ -43,7 +44,7 @@ export function playedBadge(core, id) {
   const rec = core.account?.tanks?.[String(id)];
   if (!rec) return '';
   const wr = rec.battles > 0 ? ` · ${formatStat(rec.wins / rec.battles * 100, 1)}%` : '';
-  return `<span class="played" title="Battles you've played in this tank">${formatStat(rec.battles)} battles${wr}</span>`;
+  return `<span class="played" title="${escapeHtml(playerWords(core.account.nickname).badgeTitle)}">${formatStat(rec.battles)} battles${wr}</span>`;
 }
 
 /** One search/list row with actions. */

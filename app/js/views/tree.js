@@ -2,6 +2,7 @@ import { layoutNation } from '../lib/tree-layout.js';
 import { xpToTarget } from '../lib/xp-path.js';
 import { escapeHtml as esc, formatStat } from '../lib/text.js';
 import { tankIcon, roman, nationName, CLASSES } from '../ui.js';
+import { playerWords } from '../player.js';
 
 const COL_W = 200, ROW_H = 74, NODE_W = 150, NODE_H = 58, HEAD_H = 34, PAD = 12;
 
@@ -100,12 +101,13 @@ function targetPanel(core, result, target) {
   if (!target) return '';
   const t = core.tanks.get(target);
   if (!result) return `<p class="target-result">${esc(t?.name ?? 'This tank')} can't be reached by research in this tree.</p>`;
-  if (result.path.length === 1) return `<p class="target-result">You've already played ${esc(t.name)}.</p>`;
+  if (result.path.length === 1) return `<p class="target-result">${esc(playerWords(core.account?.nickname).alreadyPlayed(t.name))}</p>`;
   const from = result.start ? core.tanks.get(result.start) : core.tanks.get(result.path[0]);
-  const startText = result.start ? `from ${esc(from.name)}, the nearest tank you've played` : `from tier ${roman(from.tier)} ${esc(from.name)}, since you haven't played this line`;
+  const words = playerWords(core.account?.nickname);
+  const startText = esc(result.start ? words.fromNearest(from.name) : words.notPlayedLine(roman(from.tier), from.name));
   return `<div class="target-result">
     <p><b>${formatStat(result.tankXp + result.moduleXp)} XP</b> at most to reach ${esc(t.name)}, ${startText}.</p>
     <p class="muted small">${formatStat(result.tankXp)} XP for ${result.path.length - 1} tank${result.path.length > 2 ? 's' : ''} + ${formatStat(result.moduleXp)} XP for the modules that unlock them.
-    Upper bound: modules you've already researched and free XP aren't known.</p>
+    Upper bound: modules already researched and free XP aren't known.</p>
   </div>`;
 }
