@@ -33,6 +33,9 @@ builder.Services.AddSingleton(new RequestThrottle(8));
 builder.Services.AddSingleton(new RunRecordStore(Path.Combine(Path.GetDirectoryName(settings.StateFile)!, "refresh-run.json")));
 builder.Services.AddSingleton(sp => new RefreshService(settings, bundles, sp.GetRequiredService<RunRecordStore>(),
     sp.GetRequiredService<RequestThrottle>(), sp.GetRequiredService<TimeProvider>(), null, sp.GetRequiredService<ILogger<RefreshService>>()));
+builder.Services.AddSingleton(sp => new RefreshScheduler(sp.GetRequiredService<RefreshService>(), bundles, sp.GetRequiredService<RunRecordStore>(),
+    sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<IHostApplicationLifetime>(), sp.GetRequiredService<ILogger<RefreshScheduler>>()));
+builder.Services.AddHostedService(sp => sp.GetRequiredService<RefreshScheduler>());
 
 var app = builder.Build();
 app.UseResponseCompression();
@@ -56,11 +59,12 @@ app.MapGet("/data/{**path}", (string path) =>
     return Results.File(full, "application/json; charset=utf-8");
 });
 
-app.MapGet("/api/status", (RefreshService refresh, TimeProvider time) => Results.Ok(new
+app.MapGet("/api/status", (RefreshService refresh, RefreshScheduler scheduler, TimeProvider time) => Results.Ok(new
 {
     configured = refresh.Configured,
     dataSource = refresh.HasBundle ? "bundle" : "sample",
     dataAgeHours = bundles.GeneratedUtc is DateTime g ? Math.Round((time.GetUtcNow().UtcDateTime - g).TotalHours, 1) : (double?)null,
+    nextCheckUtc = scheduler.NextCheckUtc,
     refresh = refresh.Status,
 }));
 

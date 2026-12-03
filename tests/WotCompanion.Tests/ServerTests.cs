@@ -29,6 +29,20 @@ public static class ServerTests
             new RequestThrottle(1000), time ?? new FixedTime(T0), handler);
     }
 
+    /// <summary>
+    /// A scheduler over a fresh setup. The clock is real "now" so manifests written by the run (which use
+    /// DateTime.UtcNow) line up with it.
+    /// </summary>
+    private static (RefreshService, RefreshScheduler, BundleStore, FixedTime) Scheduled(string dir, Func<HttpMessageHandler?> handler)
+    {
+        var time = new FixedTime(DateTimeOffset.UtcNow);
+        var settings = Settings(dir);
+        var store = new BundleStore(settings.DataDir);
+        var runs = new RunRecordStore(Path.Combine(dir, "refresh-run.json"));
+        var svc = new RefreshService(settings, store, runs, new RequestThrottle(1000), time, handler);
+        return (svc, new RefreshScheduler(svc, store, runs, time), store, time);
+    }
+
     private static async Task<Bundle> BuildBundle()
     {
         var api = new WgApiClient(BaseUrl, "test", 1000, Standard());
@@ -178,6 +192,38 @@ public static class ServerTests
             Equal(dirs[2], store.CurrentDir);
             True(!Directory.Exists(dirs[0]) && Directory.Exists(dirs[1]), "oldest removed, previous kept");
             return Task.CompletedTask;
+        });
+
+        Test("Scheduler_Starts_Without_Bundle", async () =>
+        {
+            var (svc, sched, store, _) = Scheduled(TempDir("sched"), () => Standard());
+            True(sched.Tick(), "starts without a bundle");
+            await svc.Current!;
+            True(store.HasBundle, "bundle published");
+        });
+
+        Test("Scheduler_Skips_Fresh_Data_Then_Runs_After_A_Day", async () =>
+        {
+            var (svc, sched, _, time) = Scheduled(TempDir("sched"), () => Standard());
+            sched.Tick(); await svc.Current!;
+            True(!sched.Tick(), "fresh data → no run");
+            time.Advance(TimeSpan.FromHours(23));
+            True(!sched.Tick(), "23 h → no run");
+            time.Advance(TimeSpan.FromMinutes(61)); // the manifest was written a moment after the clock was set
+            True(sched.Tick(), "24 h → run");
+            await svc.Current!;
+        });
+
+        Test("Scheduler_Backs_Off_After_Failure", async () =>
+        {
+            var (svc, sched, _, time) = Scheduled(TempDir("sched"), () => new FakeHandler());
+            True(sched.Tick(), "first attempt");
+            await svc.Current!;
+            time.Advance(TimeSpan.FromHours(1));
+            True(!sched.Tick(), "1 h after a failure → wait");
+            time.Advance(TimeSpan.FromHours(6));
+            True(sched.Tick(), "7 h after a failure → retry");
+            await svc.Current!;
         });
 
         Test("Refresh_Refuses_Second_Start_While_Running", async () =>
