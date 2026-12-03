@@ -177,6 +177,33 @@ public static class ServerTests
             return Task.CompletedTask;
         });
 
+        Test("Store_Publish_Removes_Legacy_Flat_Bundle", () =>
+        {
+            var data = Directory.CreateDirectory(Path.Combine(TempDir("store"), "data")).FullName;
+            foreach (var f in new[] { "manifest.json", "index.json", "icons.json", "account.json" }) File.WriteAllText(Path.Combine(data, f), "{}");
+            Directory.CreateDirectory(Path.Combine(data, "nations"));
+            File.WriteAllText(Path.Combine(data, "nations", "ussr.json"), "{}");
+            var store = new BundleStore(data);
+            var v = store.NewVersionDir(T0.UtcDateTime);
+            File.WriteAllText(Path.Combine(v, "manifest.json"), "{}");
+            store.Publish(v);
+            True(!File.Exists(Path.Combine(data, "account.json")) && !File.Exists(Path.Combine(data, "manifest.json")), "flat files gone");
+            True(!Directory.Exists(Path.Combine(data, "nations")), "flat nations folder gone");
+            Equal(v, store.CurrentDir);
+            return Task.CompletedTask;
+        });
+
+        Test("Refresh_Removes_Old_Forever_Cache", async () =>
+        {
+            var dir = TempDir("refresh");
+            var cache = Directory.CreateDirectory(Path.Combine(dir, "cache")).FullName;
+            File.WriteAllText(Path.Combine(cache, "0123456789abcdef0123456789abcdef.json"), "{}");  // written by the old client
+            File.WriteAllText(Path.Combine(cache, "0123456789abcdef0123456789abcdef.bin"), "x");
+            var svc = Svc(dir, () => Standard());
+            svc.Start(); await svc.Current!;
+            Equal(0, Directory.GetFiles(cache).Length, "old top-level cache files removed");
+        });
+
         Test("Store_Keeps_Previous_Version_Only", () =>
         {
             var data = Path.Combine(TempDir("store"), "data");

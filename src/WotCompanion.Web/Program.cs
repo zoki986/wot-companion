@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using System.Threading.RateLimiting;
 using Microsoft.Extensions.FileProviders;
 using WotCompanion.Core;
 using WotCompanion.Web;
@@ -62,34 +61,12 @@ app.MapGet("/data/{**path}", (string path) =>
     return Results.File(full, "application/json; charset=utf-8");
 });
 
-// Player lookup is public. Lookups Wargaming has to answer are limited per visitor so nobody can use the
+// Player lookup is public. Lookups Wargaming has to answer pass LookupGate (per visitor and site-wide) so nobody can use the
 // host to exhaust its share of the Wargaming rate limit; cached answers are free.
 bool onAppService = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WEBSITE_SITE_NAME"));
-var lookupLimiter = PartitionedRateLimiter.Create<string, string>(ip => RateLimitPartition.GetFixedWindowLimiter(ip,
-    _ => new FixedWindowRateLimiterOptions { PermitLimit = PlayerLookupsPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
-app.MapGet("/api/player", async (string? name, PlayerService players, HttpContext ctx) =>
-{
-    if (!players.IsCached(name))
-    {
-        var ip = ClientIp.Of(ctx.Request.Headers["X-Forwarded-For"].FirstOrDefault(), ctx.Connection.RemoteIpAddress?.ToString(), onAppService);
-        using var lease = lookupLimiter.AttemptAcquire(ip);
-        if (!lease.IsAcquired)
-        {
-            var wait = lease.TryGetMetadata(MetadataName.RetryAfter, out var retry) ? retry : TimeSpan.FromMinutes(1);
-            ctx.Response.Headers.RetryAfter = ((int)Math.Ceiling(wait.TotalSeconds)).ToString();
-            return Results.Json(new { error = "Too many lookups. Try again shortly." }, statusCode: StatusCodes.Status429TooManyRequests);
-        }
-    }
-    var r = await players.LookupAsync(name, ctx.RequestAborted);
-    return r.Status switch
-    {
-        PlayerStatus.Found => Results.Ok(r.Player),
-        PlayerStatus.NotFound => Results.Json(new { error = r.Error }, statusCode: StatusCodes.Status404NotFound),
-        PlayerStatus.Invalid => Results.Json(new { error = r.Error }, statusCode: StatusCodes.Status400BadRequest),
-        PlayerStatus.NotConfigured => Results.Json(new { error = r.Error }, statusCode: StatusCodes.Status503ServiceUnavailable),
-        _ => Results.Json(new { error = r.Error }, statusCode: StatusCodes.Status502BadGateway),
-    };
-});
+var lookupGate = new LookupGate();
+app.MapGet("/api/player", (string? name, PlayerService players, HttpContext ctx) =>
+    PlayerEndpoint.HandleAsync(name, players, lookupGate, ctx.Request, onAppService, ctx.RequestAborted));
 
 app.MapGet("/api/status", (RefreshService refresh, RefreshScheduler scheduler, TimeProvider time) => Results.Ok(new
 {
@@ -141,8 +118,3 @@ app.Logger.LogInformation("WoT Companion serving {AppRoot}; data from {Source}",
     bundles.CurrentDir ?? "sample data");
 app.Run();
 
-partial class Program
-{
-    /// <summary>Player lookups per visitor per minute that Wargaming has to answer.</summary>
-    const int PlayerLookupsPerMinute = 20;
-}

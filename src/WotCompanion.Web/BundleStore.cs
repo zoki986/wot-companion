@@ -36,8 +36,12 @@ public sealed partial class BundleStore(string dataDir)
         var previous = CurrentDir;
         var pointer = Path.Combine(DataDir, Pointer);
         File.WriteAllText(pointer + ".tmp", Path.GetFileName(versionDir));
-        File.Move(pointer + ".tmp", pointer, overwrite: true);
-        lock (_lock) _cached = (DateTime.MinValue, null, null);
+        lock (_lock)
+        {
+            // Under the lock: a reader never sees the pointer between its replacement and the cache reset.
+            File.Move(pointer + ".tmp", pointer, overwrite: true);
+            _cached = (DateTime.MinValue, null, null);
+        }
 
         var keep = new[] { Path.GetFullPath(versionDir), previous }.OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var dir in Directory.GetDirectories(DataDir).Where(d => VersionName().IsMatch(Path.GetFileName(d)) && !keep.Contains(d)))

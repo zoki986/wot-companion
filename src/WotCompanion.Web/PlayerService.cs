@@ -21,6 +21,19 @@ public sealed partial class PlayerService(WargamingSettings settings, RequestThr
     public const int MaxEntries = 2000;
 
     private readonly object _lock = new();
+    private WgApiClient? _api;
+
+    /// <summary>One client (and one connection pool) for every lookup.</summary>
+    private WgApiClient Api
+    {
+        get
+        {
+            lock (_lock)
+                return _api ??= new WgApiClient(
+                    string.IsNullOrWhiteSpace(settings.BaseUrl) ? WgApiClient.BaseUrlForRegion(settings.Region) : settings.BaseUrl,
+                    settings.ApplicationId!, handler: handlerFactory?.Invoke(), throttle: throttle);
+        }
+    }
     private readonly Dictionary<string, (DateTime Expires, PlayerResult Result)> _cache = new(StringComparer.Ordinal);
 
     /// <summary>Wargaming's nickname rule: 3–24 letters, digits or underscores.</summary>
@@ -48,8 +61,7 @@ public sealed partial class PlayerService(WargamingSettings settings, RequestThr
         PlayerResult result;
         try
         {
-            var baseUrl = string.IsNullOrWhiteSpace(settings.BaseUrl) ? WgApiClient.BaseUrlForRegion(settings.Region) : settings.BaseUrl;
-            using var api = new WgApiClient(baseUrl, settings.ApplicationId, handler: handlerFactory?.Invoke(), throttle: throttle);
+            var api = Api;
             var match = await api.FindAccountAsync(name, ct);
             if (match is null)
                 result = new(PlayerStatus.NotFound, null, $"No EU player named {name}.", false);
@@ -95,6 +107,13 @@ public static class ClientIp
     /// On App Service the front end appends the caller to X-Forwarded-For, so the last entry is the one it saw
     /// (earlier entries are whatever the caller sent). Elsewhere the connection's own address.
     /// </summary>
+    /// <summary>
+    /// Reads every X-Forwarded-For header joined: a caller can send its own header, and the front end may add
+    /// a second one rather than append to it, so only the very last entry is trusted.
+    /// </summary>
+    public static string Of(HttpRequest request, bool onAppService) =>
+        Of(request.Headers["X-Forwarded-For"].ToString(), request.HttpContext.Connection.RemoteIpAddress?.ToString(), onAppService);
+
     public static string Of(string? forwardedFor, string? remoteIp, bool onAppService)
     {
         if (onAppService && forwardedFor?.Split(',').LastOrDefault()?.Trim() is { Length: > 0 } last)

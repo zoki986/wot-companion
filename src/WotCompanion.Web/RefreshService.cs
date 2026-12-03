@@ -98,6 +98,12 @@ public sealed class RefreshService(WargamingSettings settings, BundleStore store
 
     private void DropOldRunCache()
     {
+        // Older hosts kept every answer forever directly in CacheDir; those must never be read again.
+        var root = Path.GetFullPath(settings.CacheDir);
+        if (Directory.Exists(root))
+            foreach (var f in Directory.GetFiles(root))
+                try { File.Delete(f); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+
         var dir = RunCacheDir;
         if (!Directory.Exists(dir)) return;
         var files = Directory.GetFiles(dir);
