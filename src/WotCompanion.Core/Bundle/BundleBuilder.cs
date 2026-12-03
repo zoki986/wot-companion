@@ -115,9 +115,9 @@ public sealed class BundleBuilder(WgApiClient api, BundleOptions options)
             return null;
         }
         var tanks = await api.GetAccountTanksAsync(accountId, ct);
-        if (tanks.Count == 0)
+        if (tanks is null)
         {
-            Report($"account '{nickname}' has no public tank data (hidden profile?); building without account data");
+            Report($"account '{nickname}' keeps its tank data private; building without account data");
             return null;
         }
         Report($"account '{nickname}': {tanks.Count} played tanks");

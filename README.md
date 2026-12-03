@@ -23,23 +23,38 @@ export WG_APP_ID=YOUR_APP_ID        # PowerShell: $env:WG_APP_ID="YOUR_APP_ID"
 dotnet run
 ```
 
-Open http://localhost:5080 and press **Update data** in the header. The first update makes about
-2,000–3,500 Wargaming API requests (5–8 minutes); responses are cached in `App_Data/wgcache`,
-so an interrupted update resumes and later updates after a patch are quicker.
-Until the first update the page shows 8 sample tanks.
+Open http://localhost:5080. With an application ID the host fetches all tank data by itself when it
+starts without data, and rebuilds it once a day (it checks hourly whether the data is 24 hours old).
+A rebuild makes about 2,000–3,500 Wargaming API requests (5–8 minutes); the previous data stays live
+until the new data is complete, and a rebuild that looks broken (fewer than 98 % of the API's tanks) is
+held back. Until the first rebuild finishes the page shows 8 sample tanks. The owner can also press
+**Update data** to rebuild now.
+
+Every rebuild fetches fresh answers; `App_Data/wgcache/run` only lets an interrupted rebuild resume and is
+removed when it finishes. Rebuilt data goes to a dated folder under `App_Data/bundle`, and
+`App_Data/bundle/current.txt` names the one being served.
 
 Get an application ID at developers.wargaming.net → My Applications → Add application.
 For this host use **Server** if it runs on a machine with a fixed IP, otherwise **Mobile/Standalone**.
 
-Settings (`appsettings.json`, section `Wargaming`): `ApplicationId`, `Region` (eu), `Account`
-(your EU nickname, or the `WG_ACCOUNT` environment variable; empty = no played-tank data), `DataDir`, `CacheDir`, `StateFile`. Everything the host writes goes to `App_Data/`.
+Settings (`appsettings.json`, section `Wargaming`): `ApplicationId` (or `WG_APP_ID`), `Region` (eu),
+`DataDir`, `CacheDir`, `StateFile`. Everything the host writes goes to `App_Data/` (on App Service,
+`%HOME%/data/wot-companion`).
+
+### Played tanks for any player
+
+Anyone can type an EU nickname in the top bar to see that player's played tanks (battles, win rate,
+mastery) in search, the all-tanks table, tank pages, tech trees and compare. The page asks the host
+(`/api/player`), which asks Wargaming; answers are kept for 30 minutes (5 for unknown names). Each
+visitor gets 20 lookups a minute that the host has to forward to Wargaming, and the whole site 2 a second
+(bursts of 10), so lookups never crowd out the daily rebuild. The nickname is remembered
+in the visitor's browser.
 
 ### Public site, optional sign-in
 
-Anyone can use search, the all-tanks table, tank pages, tech trees, compare and the spotting calculator; their lists
-stay in their own browser. Signing in with an account listed in `Access:AllowedUsers` (the owner)
-adds the **Update data** button, keeps lists on the host (`App_Data/state.json`) for every device,
-and shows the played-tanks data, which is hidden from everyone else.
+Everything is public: tank data, player lookup and every view; visitors' lists stay in their own
+browser. Signing in with an account listed in `Access:AllowedUsers` (the owner) adds the **Update data**
+button and keeps lists on the host (`App_Data/state.json`) for every device.
 
 Sign-in uses Azure App Service authentication (GitHub provider) with **Allow unauthenticated access**.
 The identity header it sets is trusted only while that sign-in is on (`WEBSITE_AUTH_ENABLED`); with it
@@ -49,15 +64,20 @@ off, every visitor is treated as anonymous. Running locally with no allowlist, y
 
 Runs on an Azure App Service web app (.NET 10, Windows). `.github/workflows/deploy.yml` deploys `main`
 when the repo variable `AZURE_WEBAPP_NAME` and secret `AZURE_WEBAPP_PUBLISH_PROFILE` are set.
+Set the App setting `WG_APP_ID` (a **Mobile/Standalone** application ID: App Service's outgoing addresses
+change); the first visit after a deploy or idle period starts the rebuild when the data is a day old.
+Each rebuild logs its duration, request count and CPU seconds (Log stream), to keep an eye on the
+Free plan's 60 CPU minutes a day.
 
 ### Endpoints
 
 | Method | Path | |
 |---|---|---|
-| GET | `/data/*.json` | Data bundle (refreshed, or the sample until the first update); `account.json` owner only |
-| GET | `/api/status` | Configured?, data source, update progress |
+| GET | `/data/*.json` | Data bundle being served (refreshed, or the sample until the first rebuild) |
+| GET | `/api/status` | Configured?, data source, data age (hours), next check, rebuild progress |
+| GET | `/api/player?name=` | Played tanks of an EU player: 200, 400 invalid name, 404 unknown, 429 too many lookups (`Retry-After`), 502/503 |
 | GET | `/api/me` | Who is viewing: signed in, owner, sign-in available |
-| POST | `/api/data/refresh` | Start a data update (owner; 202, 409 while one runs) |
+| POST | `/api/data/refresh` | Rebuild now (owner; 202, 409 while one runs) |
 | GET | `/api/state` | All saved lists (owner) |
 | PUT | `/api/state/{key}` | Save one (owner): `{"value": …}`; `null` removes it |
 

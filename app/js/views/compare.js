@@ -3,6 +3,7 @@ import { escapeHtml as esc, formatStat } from '../lib/text.js';
 import { searchTanks } from './search.js';
 import { tankIcon, roman, CLASSES } from '../ui.js';
 import { addToCompare, removeFromCompare, MAX_COMPARE } from '../actions.js';
+import { playerWords } from '../player.js';
 
 /**
  * Comparison table (pure; no DOM).
@@ -50,7 +51,7 @@ export async function renderCompare(root, ctx) {
           <label class="sr" for="cmpSearch">Add a tank</label>
           <input id="cmpSearch" type="search" placeholder="Add a tank: type a name" autocomplete="off">
           <ul class="cmp-hits" id="cmpHits"></ul>
-          ${playedQuick.length ? `<p class="muted small">Your most played: ${playedQuick.map(id => `<button type="button" class="mini" data-add="${id}">${esc(core.tanks.get(id).name)}</button>`).join(' ')}</p>` : ''}
+          ${playedQuick.length ? `<p class="muted small">${esc(playerWords(core.account?.nickname).mostPlayed)}: ${playedQuick.map(id => `<button type="button" class="mini" data-add="${id}">${esc(core.tanks.get(id).name)}</button>`).join(' ')}</p>` : ''}
         </div>` : ''}
       </div></section>
       <section class="band" style="padding-top:0"><div class="wrap">

@@ -17,9 +17,8 @@ public sealed class WgApiClient : IDisposable
     private readonly HttpClient _http;
     private readonly string _applicationId;
     private readonly string? _cacheDir;
-    private readonly SemaphoreSlim _gate = new(1, 1);
-    private readonly TimeSpan _minInterval;
-    private DateTime _lastRequestUtc = DateTime.MinValue;
+    private readonly RequestThrottle _throttle;
+    private readonly bool _ownsThrottle;
 
     /// <summary>Optional progress/diagnostic logger.</summary>
     public Action<string>? Log { get; set; }
@@ -37,7 +36,7 @@ public sealed class WgApiClient : IDisposable
     };
 
     public WgApiClient(string baseUrl, string applicationId, int maxRequestsPerSecond = 8,
-        HttpMessageHandler? handler = null, string? cacheDir = null)
+        HttpMessageHandler? handler = null, string? cacheDir = null, RequestThrottle? throttle = null)
     {
         _http = handler is null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
         _http.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
@@ -45,7 +44,8 @@ public sealed class WgApiClient : IDisposable
         _applicationId = applicationId;
         _cacheDir = cacheDir;
         if (cacheDir is not null) Directory.CreateDirectory(cacheDir);
-        _minInterval = TimeSpan.FromMilliseconds(1000.0 / Math.Max(1, maxRequestsPerSecond));
+        _ownsThrottle = throttle is null;
+        _throttle = throttle ?? new RequestThrottle(maxRequestsPerSecond);
     }
 
     public static string BaseUrlForRegion(string region) => region.ToLowerInvariant() switch
@@ -114,19 +114,25 @@ public sealed class WgApiClient : IDisposable
         }
     }
 
-    public async Task<long?> FindAccountIdAsync(string nickname, CancellationToken ct)
+    public async Task<long?> FindAccountIdAsync(string nickname, CancellationToken ct) =>
+        (await FindAccountAsync(nickname, ct))?.AccountId;
+
+    /// <summary>Exact, case-insensitive nickname match; null when there is no such EU player.</summary>
+    public async Task<AccountMatch?> FindAccountAsync(string nickname, CancellationToken ct)
     {
         var response = await GetAsync<List<AccountListDto>>(
             $"wot/account/list/?search={Uri.EscapeDataString(nickname)}&type=exact", ct);
-        return response.Data?.FirstOrDefault(a => string.Equals(a.Nickname, nickname, StringComparison.OrdinalIgnoreCase))?.AccountId;
+        var hit = response.Data?.FirstOrDefault(a => string.Equals(a.Nickname, nickname, StringComparison.OrdinalIgnoreCase));
+        return hit is null ? null : new AccountMatch(hit.AccountId, hit.Nickname ?? nickname);
     }
 
-    /// <summary>Tanks the account has played. Empty when the profile is hidden.</summary>
-    public async Task<List<AccountTank>> GetAccountTanksAsync(long accountId, CancellationToken ct)
+    /// <summary>Tanks the account has played; null when its tank data isn't public (hidden profile).</summary>
+    public async Task<List<AccountTank>?> GetAccountTanksAsync(long accountId, CancellationToken ct)
     {
         var response = await GetAsync<Dictionary<string, List<AccountTankDto>?>>(
             $"wot/account/tanks/?account_id={accountId}", ct);
-        var list = response.Data?.Values.FirstOrDefault() ?? [];
+        var list = response.Data?.Values.FirstOrDefault();
+        if (list is null) return null;
         return list.Select(t => new AccountTank(t.TankId, t.Statistics?.Battles ?? 0, t.Statistics?.Wins ?? 0, t.MarkOfMastery)).ToList();
     }
 
@@ -203,24 +209,11 @@ public sealed class WgApiClient : IDisposable
         return Path.Combine(_cacheDir, hash + extension);
     }
 
-    private async Task ThrottleAsync(CancellationToken ct)
-    {
-        await _gate.WaitAsync(ct);
-        try
-        {
-            var wait = _lastRequestUtc + _minInterval - DateTime.UtcNow;
-            if (wait > TimeSpan.Zero) await Task.Delay(wait, ct);
-            _lastRequestUtc = DateTime.UtcNow;
-        }
-        finally
-        {
-            _gate.Release();
-        }
-    }
+    private Task ThrottleAsync(CancellationToken ct) => _throttle.WaitAsync(ct);
 
     public void Dispose()
     {
         _http.Dispose();
-        _gate.Dispose();
+        if (_ownsThrottle) _throttle.Dispose();
     }
 }

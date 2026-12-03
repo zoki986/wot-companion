@@ -39,8 +39,8 @@ to Azure App Service when the repo variable `AZURE_WEBAPP_NAME` and the secret
 ## Rules
 
 - **No personal data in the repo.** No player nicknames, account ids, GitHub usernames or real names
-  in code, fixtures, docs or commit messages. The owner's account comes from settings only
-  (`WG_ACCOUNT` / `Wargaming:Account`, `Access:AllowedUsers`). Fixtures use `sample_player`.
+  in code, fixtures, docs or commit messages. Accounts come from settings
+  (the CLI's `--account` / `WG_ACCOUNT`, `Access:AllowedUsers`) or from what a visitor types. Fixtures use `sample_player`.
 - **Tests first.** Every behaviour change gets a failing test before the code. .NET tests register in
   `tests/WotCompanion.Tests/Program.cs`; JS tests are `app/test/*.test.js`.
 - **Target .NET 10 (LTS).** No NuGet packages: `nuget.config` clears package sources on purpose.
@@ -62,8 +62,12 @@ average damage × average penetration of the first shell (`TopConfigSelector`).
 
 ## Access model (`AccessGate`)
 
-- The site is public. **Owner-only:** `POST /api/data/refresh`, `GET/PUT /api/state`,
-  `/data/account.json` (the played-tanks data names the owner's account).
+- The site is public, including tank data and `GET /api/player?name=` (any EU player's played tanks,
+  cached; `LookupGate`: 20/min per visitor plus a site-wide 2/s, burst 10). **Owner-only:** `POST /api/data/refresh`, `GET/PUT /api/state`.
+- Tank data rebuilds itself (`RefreshScheduler` + `RefreshPolicy`): on start without data, then when it is
+  24 h old; 6 h backoff after a failed/held run or 3 interrupted attempts. Bundles are dated folders under
+  `DataDir`, `current.txt` names the served one (`BundleStore`); `BundleQuality` holds back broken rebuilds.
+  All host → Wargaming traffic shares one `RequestThrottle` (8/s).
 - Identity comes from `X-MS-CLIENT-PRINCIPAL-NAME`, set by App Service authentication. It is trusted
   **only** when `WEBSITE_AUTH_ENABLED` is true; otherwise every request is anonymous. Never trust that
   header any other way.
@@ -75,5 +79,6 @@ average damage × average penetration of the first shell (`TopConfigSelector`).
 
 - The Wargaming API has no camouflage values or shell velocity; camo is entered by hand per tank.
   Reading them from game files is the planned phase 2 (see the design spec).
-- "Played tanks" come from public account data: tanks played, not researched or owned.
+- "Played tanks" come from public account data: tanks played, not researched or owned. The host no
+  longer writes `account.json`; the CLI still can (`--account`) for static hosting.
 - Azure Free F1: 60 CPU minutes/day per region, no Always On (slow first request after idle).

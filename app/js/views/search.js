@@ -1,6 +1,7 @@
 import { fold } from '../lib/text.js';
 import { tankMatcher } from '../lib/tank-filter.js';
 import { tankRow, el, bindTankActions } from '../ui.js';
+import { playerWords } from '../player.js';
 
 const MAX_RESULTS = 50;
 
@@ -36,7 +37,7 @@ export function renderSearch(root, ctx) {
           <select id="f-nation" aria-label="Nation">${opt('', 'All nations')}${core.manifest.nations.map(n => opt(n, ctx.nationName(n), saved.nation)).join('')}</select>
           <select id="f-type" aria-label="Class">${opt('', 'All classes')}${TYPES.map(([v, l]) => opt(v, l, saved.type)).join('')}</select>
           <select id="f-prem" aria-label="Premium">${opt('', 'Premium and tech tree')}${opt('only', 'Premium only', saved.premium)}${opt('none', 'Tech tree only', saved.premium)}</select>
-          ${core.account ? `<label class="check"><input id="f-played" type="checkbox"${saved.playedOnly ? ' checked' : ''}> Only tanks I've played</label>` : ''}
+          ${core.account ? `<label class="check"><input id="f-played" type="checkbox"${saved.playedOnly ? ' checked' : ''}> ${el.text(playerWords(core.account.nickname).onlyPlayed)}</label>` : ''}
         </div>
       </div>
     </section>
@@ -76,7 +77,7 @@ export function renderSearch(root, ctx) {
     const played = [...core.played].sort((a, b) => (core.account.tanks[b]?.battles ?? 0) - (core.account.tanks[a]?.battles ?? 0)).slice(0, 12);
     const html = list('Favourites', state.get('favourites', []))
       + list('Recently viewed', state.get('recent', []).slice(0, 10))
-      + (core.account ? list(`Most played by ${el.text(core.account.nickname)}`, played) : '');
+      + (core.account ? list(el.text(playerWords(core.account.nickname).mostPlayed), played) : '');
     return html || `<p class="empty">Type a tank name, or pick a tier or nation. Favourites and recently viewed tanks show up here.</p>`;
   };
 

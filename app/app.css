@@ -198,3 +198,13 @@ table.alltanks td.stick .played{font-size:11px}
 table.alltanks tbody tr{cursor:pointer}
 table.alltanks tbody tr:hover td{background:var(--track)}
 @media (max-width:720px){table.alltanks .stick{min-width:150px;max-width:170px}table.alltanks td.stick .played{display:none}table.alltanks .nm{gap:2px 6px}table.alltanks .nm .ico{display:none}}
+
+/* player box: who the played-tank markers belong to */
+.playerline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px;color:#cfd3bb;padding-bottom:8px}
+.playerline[hidden]{display:none}
+.playerline b{color:var(--olive-ink)}
+.pform{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pform input{min-height:32px;padding:2px 10px;font-size:14px;width:14em;max-width:100%;background:var(--olive-ink);color:#1d2416;border-color:#8b9772}
+.playerline button.mini{min-height:32px;background:transparent;color:var(--olive-ink);border-color:#8b9772}
+button.linkish{min-height:28px;padding:0 2px;border:0;background:none;color:var(--olive-ink);text-decoration:underline;font:inherit;font-weight:600}
+.pmsg:not(:empty){color:#ffd2bf;font-weight:600}
